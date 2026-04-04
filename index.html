@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>VendTrack Mobile</title>
+<style>
+
+:root{
+  --bg:#0e0e12;--bg2:#14141a;--bg3:#1c1c25;--bg4:#23232f;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.14);
+  --accent:#3b82f6;--accent2:#60a5fa;--a3:rgba(59,130,246,0.1);
+  --green:#4ade80;--red:#f87171;--yellow:#fbbf24;
+  --orange:#fb923c;--purple:#a78bfa;--teal:#2dd4bf;--cyan:#22d3ee;
+  --text:#e8e8f0;--text2:#8888a0;--text3:#3a3a52;
+  --r:13px;--r2:10px;--r3:8px;
+  --ff:'system-ui',-apple-system,sans-serif;--fm:'ui-monospace',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--ff);font-size:14px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+input,select,textarea,button{font-family:inherit;font-size:inherit}
+button{cursor:pointer;border:none;background:none;color:inherit}
+::-webkit-scrollbar{display:none}
+.app{display:flex;flex-direction:column;height:100vh;max-width:520px;margin:0 auto}
+.hdr{padding:14px 18px 10px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
+.hdr-brand{font-size:16px;font-weight:800;letter-spacing:-.4px}
+.hdr-brand span{color:var(--accent)}
+.hdr-sub{font-size:9px;color:var(--text3);font-family:var(--fm);margin-top:1px;letter-spacing:.6px;text-transform:uppercase}
+.hdr-right{text-align:right}
+.hdr-name{font-size:13px;font-weight:700}
+.hdr-role{font-size:9px;color:var(--text3);font-family:var(--fm);margin-top:1px}
+.hdr-logout{font-size:9px;color:var(--text3);padding:2px 7px;border:1px solid var(--border);border-radius:4px;margin-top:3px;display:inline-block;cursor:pointer}
+.content{flex:1;overflow-y:auto;padding:14px 14px 76px}
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:var(--bg2);border-top:1px solid var(--border);display:flex;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:9px 2px 7px;cursor:pointer;color:var(--text3);font-size:9px;gap:3px;-webkit-tap-highlight-color:transparent;transition:color .15s;letter-spacing:.3px;text-transform:uppercase;font-weight:600}
+.bnav-item.active{color:var(--accent)}
+.bnav-icon{font-size:20px;line-height:1}
+#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.pin-dots{display:flex;gap:16px;justify-content:center}
+.pin-dot{width:14px;height:14px;border-radius:50%;background:var(--bg3);border:2px solid var(--border2);transition:all .15s}
+.pin-dot.filled{background:var(--accent);border-color:var(--accent);transform:scale(1.1)}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.num-btn{padding:17px;border-radius:var(--r);background:var(--bg2);border:1px solid var(--border);font-size:20px;font-weight:700;text-align:center;-webkit-tap-highlight-color:transparent;transition:all .1s}
+.num-btn:active{background:var(--bg3);transform:scale(.95)}
+.num-del{font-size:16px;color:var(--text2)}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stats-grid-3{grid-template-columns:1fr 1fr 1fr}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.sc-blue::before{background:var(--accent)}.sc-green::before{background:var(--green)}
+.sc-red::before{background:var(--red)}.sc-yellow::before{background:var(--yellow)}
+.sc-purple::before{background:var(--purple)}.sc-orange::before{background:var(--orange)}
+.sc-teal::before{background:var(--teal)}.sc-cyan::before{background:var(--cyan)}
+.stat-lbl{font-size:9px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.6px;font-family:var(--fm);margin-bottom:5px}
+.stat-val{font-size:20px;font-weight:800;font-family:var(--fm);letter-spacing:-.5px;line-height:1}
+.stat-sub{font-size:10px;color:var(--text3);margin-top:3px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.card-hdr{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--text2);font-family:var(--fm)}
+.mrow{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;-webkit-tap-highlight-color:transparent}
+.mrow:last-child{border-bottom:none}
+.mrow-left{flex:1;min-width:0}
+.mrow-id{font-family:var(--fm);font-size:10px;color:var(--text3)}
+.mrow-name{font-size:14px;font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow-loc{font-size:11px;color:var(--text2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow-meta{font-size:10px;color:var(--text3);margin-top:2px;font-family:var(--fm)}
+.owner-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;font-family:var(--fm);white-space:nowrap}
+.badge-red{background:rgba(248,113,113,.15);color:var(--red)}
+.badge-yellow{background:rgba(251,191,36,.15);color:var(--yellow)}
+.badge-green{background:rgba(74,222,128,.15);color:var(--green)}
+.badge-gray{background:var(--bg3);color:var(--text2)}
+.badge-blue{background:var(--a3);color:var(--accent)}
+.badge-orange{background:rgba(251,146,60,.15);color:var(--orange)}
+.month-nav{display:flex;align-items:center;gap:8px;margin-bottom:12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px}
+.month-btn{padding:6px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r3);color:var(--text2);font-size:18px;-webkit-tap-highlight-color:transparent}
+.month-btn:active{background:var(--bg4)}
+.month-lbl{flex:1;text-align:center;font-size:14px;font-weight:700;font-family:var(--fm)}
+.log-row{padding:11px 14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.log-row:last-child{border-bottom:none}
+.log-date{font-size:10px;color:var(--text3);font-family:var(--fm)}
+.log-name{font-size:13px;font-weight:600;margin-top:2px}
+.log-meta{font-size:11px;color:var(--text2);margin-top:2px}
+.log-right{text-align:right;flex-shrink:0}
+.log-charge{font-family:var(--fm);font-size:12px;font-weight:700;color:var(--yellow)}
+.del-btn{margin-top:6px;padding:3px 8px;background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.2);border-radius:5px;font-size:10px;font-weight:600;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.del-btn:active{opacity:.7}
+.inc-input{background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:6px 8px;color:var(--text);text-align:right;font-family:var(--fm);font-size:12px;width:90px;outline:none}
+.inc-input:focus{border-color:var(--accent)}
+.section-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);font-family:var(--fm);margin:14px 0 8px;display:flex;align-items:center;gap:6px}
+.section-lbl::after{content:'';flex:1;height:1px;background:var(--border)}
+.owner-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.owner-pill{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border);color:var(--text2);-webkit-tap-highlight-color:transparent;transition:all .15s}
+.owner-pill.active{background:var(--a3);border-color:var(--accent);color:var(--accent)}
+.search-wrap{position:relative;margin-bottom:12px}
+.search-inp{width:100%;padding:10px 12px 10px 34px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);color:var(--text);outline:none;font-size:13px}
+.search-inp:focus{border-color:var(--accent)}
+.search-ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none}
+.save-btn{width:100%;padding:13px;border-radius:var(--r);background:var(--accent);color:#fff;font-size:14px;font-weight:700;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;margin-top:8px}
+.save-btn:active{opacity:.85}
+.empty{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty-icon{font-size:40px;margin-bottom:10px}
+.prog-bar{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-top:4px}
+.prog-fill{height:100%;border-radius:2px}
+.fgr{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fgr label{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.fgr input,.fgr select,.fgr textarea{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);padding:12px 13px;color:var(--text);outline:none;width:100%;font-size:14px;-webkit-appearance:none}
+.fgr input:focus,.fgr select:focus{border-color:var(--accent)}
+.fgr select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238888a0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.filter-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.filter-btn{padding:14px 6px;border-radius:var(--r3);background:var(--bg2);border:2px solid var(--border);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:all .15s}
+.filter-btn.sel{border-color:var(--accent);background:var(--a3)}
+.filter-btn:active{transform:scale(.97)}
+.fbcount{font-size:22px;font-weight:800;font-family:var(--fm);color:var(--accent)}
+.fblbl{font-size:10px;color:var(--text2);margin-top:1px}
+.fbcost{font-size:11px;font-weight:700;color:var(--green);margin-top:2px}
+.submit-btn{width:100%;padding:15px;border-radius:var(--r);background:var(--accent);color:#fff;font-size:15px;font-weight:700;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;margin-top:4px}
+.submit-btn:active{opacity:.85}
+.submit-btn:disabled{opacity:.45;cursor:not-allowed}
+.toast-wrap{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:6px;width:calc(100% - 28px);max-width:460px;pointer-events:none}
+.toast{padding:11px 15px;border-radius:var(--r3);font-size:13px;font-weight:600;text-align:center;animation:slideDown .2s ease;pointer-events:all}
+.toast-ok{background:rgba(74,222,128,.2);border:1px solid rgba(74,222,128,.35);color:var(--green)}
+.toast-err{background:rgba(248,113,113,.2);border:1px solid rgba(248,113,113,.35);color:var(--red)}
+.toast-info{background:rgba(59,130,246,.2);border:1px solid rgba(59,130,246,.35);color:var(--accent2)}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+
+</style>
+</head>
+<body>
+
+<div id="loginPage">
+  <div class="login-box">
+    <div style="font-size:44px">💧</div>
+    <div style="text-align:center">
+      <div style="font-size:24px;font-weight:800">Vend<span style="color:var(--accent)">Track</span></div>
+      <div style="font-size:12px;color:var(--text2);margin-top:3px">Water Fleet — Mobile v4.1</div>
+    </div>
+    <div style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;align-items:center;gap:18px">
+      <div style="font-size:14px;font-weight:600">Enter your PIN</div>
+      <div class="pin-dots">
+        <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div>
+        <div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+      </div>
+      <div id="loginErr" style="color:var(--red);font-size:12px;min-height:16px;text-align:center"></div>
+      <div class="numpad">
+        <button class="num-btn" onclick="numPress('1')">1</button>
+        <button class="num-btn" onclick="numPress('2')">2</button>
+        <button class="num-btn" onclick="numPress('3')">3</button>
+        <button class="num-btn" onclick="numPress('4')">4</button>
+        <button class="num-btn" onclick="numPress('5')">5</button>
+        <button class="num-btn" onclick="numPress('6')">6</button>
+        <button class="num-btn" onclick="numPress('7')">7</button>
+        <button class="num-btn" onclick="numPress('8')">8</button>
+        <button class="num-btn" onclick="numPress('9')">9</button>
+        <button class="num-btn" onclick="numPress('0')" style="grid-column:2">0</button>
+        <button class="num-btn num-del" onclick="numDel()">⌫</button>
+      </div>
+    </div>
+    <div style="width:100%">
+      <div style="font-size:9px;color:var(--text3);font-family:var(--fm);margin-bottom:5px;text-transform:uppercase;letter-spacing:.7px">Apps Script URL</div>
+      <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/…/exec"
+        style="width:100%;padding:10px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);color:var(--text);font-size:11px;outline:none;font-family:var(--fm)">
+    </div>
+  </div>
+</div>
+<div id="mainApp" class="app" style="display:none">
+  <div class="hdr">
+    <div>
+      <div class="hdr-brand">💧 Vend<span>Track</span></div>
+      <div class="hdr-sub" id="hdrSub">Mobile v4.1</div>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-name" id="hdrName">—</div>
+      <div class="hdr-role" id="hdrRole">—</div>
+      <div class="hdr-logout" onclick="logout()">Logout</div>
+    </div>
+  </div>
+  <div class="content" id="content"></div>
+  <nav class="bnav" id="bnav"></nav>
+</div>
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const FILTER_COSTS={1:1000,2:1700,3:2650};
+const MAINT_EXTERNAL=3000;
+const COST_COLS=['Rental','QR','Maintenance','FiltersChanged','Utility','TechCosts'];
+const OWNER_COLORS={Murat:'var(--orange)',Aray:'var(--accent)',Papa:'var(--purple)',Talgat:'var(--green)'};
+const OWNER_DOT={Murat:'#fb923c',Aray:'#3b82f6',Papa:'#a78bfa',Talgat:'#4ade80'};
+
+const M={
+  api:'',user:null,
+  machines:[],logs:[],readings:[],inspections:[],income:[],costs:[],
+  page:'dash',ownerFilter:null,machSearch:'',
+  cosM:new Date().getMonth(),cosY:new Date().getFullYear(),
+  incM:new Date().getMonth(),incY:new Date().getFullYear(),
+  filterCount:1,selectedMachine:null
+};
+
+// PIN
+let pin='';
+function numPress(d){ if(pin.length>=4) return; pin+=d; updateDots(); if(pin.length===4) setTimeout(doLogin,80); }
+function numDel(){ pin=pin.slice(0,-1); updateDots(); document.getElementById('loginErr').textContent=''; }
+function updateDots(){ for(let i=0;i<4;i++) document.getElementById('pd'+i).classList.toggle('filled',i<pin.length); }
+
+async function doLogin(){
+  const url=document.getElementById('apiUrlInput').value.trim();
+  if(!url){ setErr('Paste your Apps Script URL above'); return; }
+  M.api=url; try{sessionStorage.setItem('vtmapi',url);}catch(e){}
+  setErr('Connecting…');
+  try{
+    const res=await mApi('login',{pin});
+    if(res.success){
+      M.user=res.user; setErr('Loading data…'); await loadAll();
+      document.getElementById('loginPage').style.display='none';
+      document.getElementById('mainApp').style.display='flex';
+      document.getElementById('hdrName').textContent=M.user.name;
+      document.getElementById('hdrRole').textContent=M.user.role;
+      document.getElementById('hdrSub').textContent=isOwner()?'OWNER VIEW':'FIELD TECH';
+      buildNav(); showPage(isOwner()?'dash':'machines');
+    } else { setErr('Wrong PIN — try again'); pin=''; updateDots(); }
+  } catch(e){ setErr('Connection error — check URL'); pin=''; updateDots(); }
+}
+function setErr(t){ document.getElementById('loginErr').textContent=t; }
+function logout(){ M.user=null; pin=''; updateDots(); document.getElementById('loginPage').style.display='flex'; document.getElementById('mainApp').style.display='none'; }
+function isOwner(){ return M.user&&(M.user.role==='owner'||M.user.role==='admin'); }
+
+async function mApi(action,data={}){
+  const res=await fetch(M.api+'?action='+action+'&'+new URLSearchParams(data),{redirect:'follow'});
+  const txt=await res.text(); try{return JSON.parse(txt);}catch(e){throw new Error('Bad JSON');}
+}
+async function mPost(action,data){
+  const res=await fetch(M.api+'?'+new URLSearchParams({action,...data}),{method:'GET',redirect:'follow'});
+  const txt=await res.text(); try{return JSON.parse(txt);}catch(e){return{success:false,error:'Bad JSON'};}
+}
+
+async function loadAll(){
+  const calls=[mApi('getMachines'),mApi('getFilterLog'),mApi('getDailyReadings'),mApi('getInspections')];
+  if(isOwner()){calls.push(mApi('getMonthlyIncome'));calls.push(mApi('getMonthlyCosts'));}
+  const [m,fl,dr,insp,...rest]=await Promise.all(calls);
+  M.machines=m.machines||[]; M.logs=fl.logs||[]; M.readings=dr.readings||[]; M.inspections=insp.inspections||[];
+  if(isOwner()){M.income=rest[0]?.income||[];M.costs=rest[1]?.costs||[];}
+  if(!isOwner()&&M.user.assignedMachines?.length){
+    const ids=M.user.assignedMachines;
+    M.machines=M.machines.filter(x=>ids.includes(x.ID));
+    M.logs=M.logs.filter(x=>ids.includes(x['Machine ID']));
+    M.readings=M.readings.filter(x=>ids.includes(x['Machine ID']));
+    M.inspections=M.inspections.filter(x=>ids.includes(x['ID']));
+  }
+}
+
+const OWNER_PAGES=[{id:'dash',icon:'📊',label:'Dashboard'},{id:'mach',icon:'🤖',label:'Machines'},{id:'insp',icon:'🔧',label:'Inspect'},{id:'logs',icon:'📋',label:'Log'},{id:'costs',icon:'📉',label:'Costs'},{id:'income',icon:'💰',label:'Income'}];
+const TECH_PAGES=[{id:'machines',icon:'🤖',label:'Machines'},{id:'entry',icon:'✍️',label:'Entry'},{id:'logs',icon:'📋',label:'Log'},{id:'readings',icon:'📡',label:'Readings'}];
+
+function buildNav(){
+  const pages=isOwner()?OWNER_PAGES:TECH_PAGES;
+  document.getElementById('bnav').innerHTML=pages.map(p=>`<div class="bnav-item" id="bnav-${p.id}" onclick="showPage('${p.id}')"><div class="bnav-icon">${p.icon}</div><span>${p.label}</span></div>`).join('');
+}
+function setNav(p){ document.querySelectorAll('.bnav-item').forEach(x=>x.classList.remove('active')); const el=document.getElementById('bnav-'+p); if(el) el.classList.add('active'); }
+
+function showPage(p){
+  M.page=p; setNav(p);
+  const c=document.getElementById('content'); c.scrollTop=0;
+  if(isOwner()){
+    if(p==='dash') renderDash(c);
+    else if(p==='mach') renderMachines(c);
+    else if(p==='insp') renderInspections(c);
+    else if(p==='logs') renderLogs(c);
+    else if(p==='costs') renderCosts(c);
+    else if(p==='income') renderIncome(c);
+  } else {
+    if(p==='machines') renderTechMachines(c);
+    else if(p==='entry') renderEntry(c);
+    else if(p==='logs') renderTechLogs(c);
+    else if(p==='readings') renderReadings(c);
+  }
+}
+
+const fmt=n=>Math.round(n||0).toLocaleString('ru-RU');
+function daysBadge(d){
+  if(d===null||d===undefined) return '<span class="badge badge-gray">—</span>';
+  if(d<=0) return '<span class="badge badge-red">OVERDUE</span>';
+  if(d<=3) return `<span class="badge badge-red">🔴 ${d}d</span>`;
+  if(d<=7) return `<span class="badge badge-yellow">🟡 ${d}d</span>`;
+  return `<span class="badge badge-green">✅ ${d}d</span>`;
+}
+function ownerColor(o){ return OWNER_COLORS[o]||'var(--text2)'; }
+function ownerDot(o){ return OWNER_DOT[o]||'#3a3a52'; }
+function costVal(r,mo,yr){ const t=parseFloat(r['Total '+mo+' '+yr])||0; if(t) return t; return COST_COLS.reduce((s,c)=>s+(parseFloat(r[c+' '+mo+' '+yr])||0),0); }
+function incVal(r,mo,yr){ return parseFloat(r['Income '+mo+' '+yr])||0; }
+function sc(color,label,val,sub=''){ return `<div class="stat-card sc-${color}"><div class="stat-lbl">${label}</div><div class="stat-val">${val}</div>${sub?`<div class="stat-sub">${sub}</div>`:''}</div>`; }
+
+// OWNER — DASHBOARD
+function renderDash(c){
+  const yr=new Date().getFullYear(), mo=MONTHS[new Date().getMonth()];
+  let totalInc=0,totalCost=0,mInc=0,mCost=0;
+  M.income.forEach(r=>{ MONTHS.forEach(m=>{totalInc+=incVal(r,m,yr);}); mInc+=incVal(r,mo,yr); });
+  M.costs.forEach(r=>{ MONTHS.forEach(m=>{totalCost+=costVal(r,m,yr);}); mCost+=costVal(r,mo,yr); });
+  const profit=totalInc-totalCost;
+  const overdue=M.inspections.filter(x=>x.daysUntil!==null&&x.daysUntil<=0).length;
+  const urgent=M.inspections.filter(x=>x.daysUntil!==null&&x.daysUntil>0&&x.daysUntil<=7).length;
+  const active=M.machines.filter(m=>m.Status==='активный').length;
+  const ob={};
+  M.machines.forEach(m=>{
+    const o=m['Owner Name']||'?'; if(!ob[o]) ob[o]={machines:0,income:0,cost:0};
+    ob[o].machines++;
+    const ir=M.income.find(r=>r.ID===m.ID)||{}, cr=M.costs.find(r=>r.ID===m.ID)||{};
+    MONTHS.forEach(mn=>{ob[o].income+=incVal(ir,mn,yr); ob[o].cost+=costVal(cr,mn,yr);});
+  });
+  let html=`<div class="stats-grid">
+    ${sc('blue','💰 Income YTD','₸'+fmt(totalInc),'')}
+    ${sc('cyan','📈 Profit YTD','₸'+fmt(profit),profit>=0?'positive':'⚠ loss')}
+    ${sc('red','📉 Costs YTD','₸'+fmt(totalCost),'')}
+    ${sc('green','🤖 Active',active+'',M.machines.length+' total')}
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-hdr"><span class="card-title">📅 ${mo} ${yr}</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;padding:12px 14px;gap:8px">
+      <div><div class="stat-lbl">Income</div><div style="font-size:15px;font-weight:800;font-family:var(--fm)">₸${fmt(mInc)}</div></div>
+      <div><div class="stat-lbl">Costs</div><div style="font-size:15px;font-weight:800;font-family:var(--fm)">₸${fmt(mCost)}</div></div>
+      <div><div class="stat-lbl">Profit</div><div style="font-size:15px;font-weight:800;font-family:var(--fm);color:${mInc-mCost>=0?'var(--green)':'var(--red)'}">₸${fmt(mInc-mCost)}</div></div>
+    </div>
+  </div>`;
+  if(overdue||urgent){
+    html+=`<div style="background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.25);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;cursor:pointer" onclick="showPage('insp')">
+      <div style="font-size:11px;font-weight:700;color:var(--red);margin-bottom:4px">⚠ Inspection Alerts</div>
+      ${overdue?`<div style="font-size:13px;color:var(--text)">🔴 ${overdue} machine${overdue!==1?'s':''} <strong>overdue</strong></div>`:''}
+      ${urgent?`<div style="font-size:13px;color:var(--text);margin-top:2px">🟡 ${urgent} due within 7 days</div>`:''}
+      <div style="font-size:10px;color:var(--text3);margin-top:6px">Tap to view →</div>
+    </div>`;
+  }
+  html+=`<div class="section-lbl">👤 By Owner — YTD</div><div class="card">`;
+  ['Murat','Aray','Papa','Talgat'].forEach(o=>{
+    const d=ob[o]; if(!d) return;
+    const p=d.income-d.cost;
+    html+=`<div style="padding:11px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+      <div class="owner-dot" style="background:${ownerDot(o)}"></div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:700;color:${ownerColor(o)}">${o}</div><div style="font-size:10px;color:var(--text3);font-family:var(--fm)">${d.machines} machines</div></div>
+      <div style="text-align:right"><div style="font-size:12px;font-family:var(--fm);font-weight:700">₸${fmt(d.income)}</div><div style="font-size:10px;color:${p>=0?'var(--green)':'var(--red)'};font-family:var(--fm)">₸${fmt(p)}</div></div>
+    </div>`;
+  });
+  html+=`</div>`;
+  const topBad=M.inspections.filter(x=>x.daysUntil!==null&&x.daysUntil<=3).slice(0,5);
+  if(topBad.length){
+    html+=`<div class="section-lbl">🔴 Needs Attention</div><div class="card">`;
+    topBad.forEach(i=>{
+      html+=`<div class="mrow" onclick="showPage('insp')" style="cursor:pointer">
+        <div class="mrow-left"><div class="mrow-id">${i.ID}</div><div class="mrow-name">${i.Name||'—'}</div><div class="mrow-meta">${i.inspBDate||'—'}</div></div>
+        ${daysBadge(i.daysUntil)}
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+  c.innerHTML=html;
+}
+
+// OWNER — MACHINES
+function renderMachines(c){
+  const yr=new Date().getFullYear();
+  const incT={},cosT={};
+  M.income.forEach(r=>{ let t=0; MONTHS.forEach(mo=>t+=incVal(r,mo,yr)); incT[r.ID]=t; });
+  M.costs.forEach(r=>{ let t=0; MONTHS.forEach(mo=>t+=costVal(r,mo,yr)); cosT[r.ID]=t; });
+  let mach=M.machines;
+  if(M.ownerFilter) mach=mach.filter(m=>m['Owner Name']===M.ownerFilter);
+  const q=M.machSearch.toLowerCase();
+  if(q) mach=mach.filter(m=>(m.ID+m.Name+m.Magazin).toLowerCase().includes(q));
+  let html=`<div class="search-wrap"><span class="search-ic">🔍</span><input class="search-inp" placeholder="Search…" value="${M.machSearch}" oninput="M.machSearch=this.value;renderMachines(document.getElementById('content'))"></div>`;
+  html+=`<div class="owner-pills"><div class="owner-pill ${!M.ownerFilter?'active':''}" onclick="M.ownerFilter=null;renderMachines(document.getElementById('content'))">All</div>${['Murat','Aray','Papa','Talgat'].map(o=>`<div class="owner-pill ${M.ownerFilter===o?'active':''}" onclick="M.ownerFilter='${o}';renderMachines(document.getElementById('content'))">${o}</div>`).join('')}</div>`;
+  html+=`<div style="font-size:11px;color:var(--text2);margin-bottom:10px">${mach.length} machines</div>`;
+  if(!mach.length){ html+=`<div class="empty"><div class="empty-icon">🤖</div><div>No machines found</div></div>`; c.innerHTML=html; return; }
+  html+=`<div class="card">`;
+  mach.forEach(m=>{
+    const insp=M.inspections.find(x=>x.ID===m.ID)||{};
+    const inc=incT[m.ID]||0, cost=cosT[m.ID]||0, profit=inc-cost;
+    html+=`<div class="mrow">
+      <div class="owner-dot" style="background:${ownerDot(m['Owner Name'])}"></div>
+      <div class="mrow-left">
+        <div class="mrow-id">${m.ID}</div>
+        <div class="mrow-name">${m.Name}</div>
+        <div class="mrow-loc">${m.Magazin||m.Location||'—'}</div>
+        <div style="display:flex;gap:10px;margin-top:4px">
+          <span style="font-size:10px;color:var(--green);font-family:var(--fm)">₸${fmt(inc)}</span>
+          <span style="font-size:10px;color:${profit>=0?'var(--accent)':'var(--red)'};font-family:var(--fm)">${profit>=0?'+':''}₸${fmt(profit)}</span>
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">${daysBadge(insp.daysUntil)}<div style="font-size:10px;color:var(--text3);margin-top:4px">${insp.inspBDate||'—'}</div></div>
+    </div>`;
+  });
+  html+=`</div>`; c.innerHTML=html;
+}
+
+// OWNER — INSPECTIONS
+function renderInspections(c){
+  const sorted=[...M.inspections].sort((a,b)=>(a.daysUntil??999)-(b.daysUntil??999));
+  let html=`<div class="section-lbl">Sorted by urgency</div><div class="card">`;
+  sorted.forEach(i=>{
+    const m=M.machines.find(x=>x.ID===i.ID)||{};
+    const pct=i.m3Remaining!=null?Math.round((1-(i.m3Remaining/20000))*100):0;
+    const barColor=i.daysUntil<=0?'var(--red)':i.daysUntil<=7?'var(--yellow)':'var(--green)';
+    html+=`<div class="mrow" style="flex-direction:column;align-items:stretch;gap:6px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="owner-dot" style="background:${ownerDot(m['Owner Name'])}"></div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:6px"><span class="mrow-id">${i.ID}</span><span style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i.Name||m.Name||'—'}</span></div>
+          <div class="mrow-loc">${m['Owner Name']||'—'} · Last: ${i.inspADate||'—'}</div>
+        </div>
+        ${daysBadge(i.daysUntil)}
+      </div>
+      ${i.m3Remaining!=null?`<div style="padding:0 0 0 18px"><div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);font-family:var(--fm);margin-bottom:3px"><span>M3 left: ${fmt(i.m3Remaining)}</span><span>Next: ${i.inspBDate||'—'}</span></div><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${barColor}"></div></div></div>`:''}
+    </div>`;
+  });
+  html+=`</div>`; c.innerHTML=html;
+}
+
+// OWNER — FILTER LOG (with delete)
+function renderLogs(c){
+  const logs=M.logs.slice().sort((a,b)=>new Date(b.Date)-new Date(a.Date)).slice(0,80);
+  let html=`<div style="font-size:11px;color:var(--text2);margin-bottom:10px">${M.logs.length} total · showing ${logs.length}</div>`;
+  if(!logs.length){ html+=`<div class="empty"><div class="empty-icon">📋</div><div>No entries yet</div></div>`; c.innerHTML=html; return; }
+  html+=`<div class="card">`;
+  logs.forEach(l=>{
+    const charge=parseFloat(l['Service Charge (₸)'])||0, lid=l['Log ID']||'';
+    html+=`<div class="log-row">
+      <div style="flex:1;min-width:0">
+        <div class="log-date">${l.Date} · ${lid}</div>
+        <div class="log-name">${l['Machine Name']||l['Machine ID']}</div>
+        <div class="log-meta">${l['Done By (Name)']||'—'} · ${l['Filters Changed']||0} filter${(l['Filters Changed']||0)!==1?'s':''}</div>
+        <div class="log-meta" style="color:${l['Technician Type']==='external'?'var(--orange)':'var(--text3)'}">${l['Technician Type']||'internal'} · ${l['Operation Type']||'—'}</div>
+      </div>
+      <div class="log-right">
+        ${charge>0?`<div class="log-charge">₸${fmt(charge)}</div>`:'<div style="color:var(--text3);font-size:11px">₸0</div>'}
+        ${lid?`<div class="del-btn" onclick="delLog('${lid}',this)">🗑 Delete</div>`:''}
+      </div>
+    </div>`;
+  });
+  html+=`</div>`; c.innerHTML=html;
+}
+async function delLog(lid,btn){
+  const log=M.logs.find(l=>l['Log ID']===lid);
+  const charge=parseFloat(log?.['Service Charge (₸)'])||0;
+  if(!confirm('Delete '+lid+'?'+(charge>0?' Reverses ₸'+fmt(charge)+' in costs.':''))) return;
+  btn.textContent='…'; btn.style.pointerEvents='none';
+  const res=await mPost('deleteFilterLog',{logId:lid});
+  if(res.success||!M.api){ M.logs=M.logs.filter(l=>l['Log ID']!==lid); toast('Deleted'+(charge>0?' — ₸'+fmt(charge)+' reversed':''),'ok'); renderLogs(document.getElementById('content')); }
+  else toast('Error: '+(res.error||'unknown'),'err');
+}
+
+// OWNER — COSTS
+function renderCosts(c){
+  const yr=M.cosY, mo=MONTHS[M.cosM];
+  const LABELS={Rental:'Rental',QR:'QR',Maintenance:'Maint.',FiltersChanged:'Filters',Utility:'Utility',TechCosts:'Tech'};
+  let mach=M.machines;
+  if(M.ownerFilter) mach=mach.filter(m=>m['Owner Name']===M.ownerFilter);
+  let totals={}; COST_COLS.forEach(col=>totals[col]=0); let grand=0;
+  mach.forEach(m=>{ const cr=M.costs.find(r=>r.ID===m.ID)||{}; COST_COLS.forEach(col=>totals[col]+=(parseFloat(cr[col+' '+mo+' '+yr])||0)); grand+=costVal(cr,mo,yr); });
+  let html=`<div class="month-nav"><button class="month-btn" onclick="shiftCos(-1)">‹</button><div class="month-lbl">${mo} ${yr}</div><button class="month-btn" onclick="shiftCos(1)">›</button></div>`;
+  html+=`<div class="owner-pills"><div class="owner-pill ${!M.ownerFilter?'active':''}" onclick="M.ownerFilter=null;renderCosts(document.getElementById('content'))">All</div>${['Murat','Aray','Papa','Talgat'].map(o=>`<div class="owner-pill ${M.ownerFilter===o?'active':''}" onclick="M.ownerFilter='${o}';renderCosts(document.getElementById('content'))">${o}</div>`).join('')}</div>`;
+  html+=`<div class="stats-grid" style="grid-template-columns:1fr 1fr 1fr">
+    ${sc('blue','Rental','₸'+fmt(totals.Rental),'')}${sc('cyan','QR','₸'+fmt(totals.QR),'')}${sc('purple','Maint.','₸'+fmt(totals.Maintenance),'')}
+    ${sc('green','Filters','₸'+fmt(totals.FiltersChanged),'')}${sc('orange','Utility','₸'+fmt(totals.Utility),'')}${sc('yellow','Tech','₸'+fmt(totals.TechCosts),'')}
+  </div>
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:12px;color:var(--text2);font-weight:600">TOTAL · ${mach.length} machines</span>
+    <span style="font-size:18px;font-weight:800;font-family:var(--fm)">₸${fmt(grand)}</span>
+  </div>
+  <div class="section-lbl">Per Machine</div><div class="card">`;
+  mach.forEach(m=>{
+    const cr=M.costs.find(r=>r.ID===m.ID)||{}, tot=costVal(cr,mo,yr);
+    const cols=COST_COLS.map(col=>{ const v=parseFloat(cr[col+' '+mo+' '+yr])||0; return v>0?`<span style="font-size:10px;color:var(--text2)">${LABELS[col]}: <span style="font-family:var(--fm);color:var(--text)">₸${fmt(v)}</span></span>`:''; }).filter(Boolean).join(' · ');
+    html+=`<div class="mrow"><div class="owner-dot" style="background:${ownerDot(m['Owner Name'])}"></div>
+      <div class="mrow-left"><div class="mrow-id">${m.ID}</div><div class="mrow-name">${m.Name}</div>${cols?`<div style="margin-top:4px;line-height:1.8">${cols}</div>`:'<div class="mrow-meta">No costs</div>'}</div>
+      <div style="text-align:right;flex-shrink:0;font-family:var(--fm);font-weight:700">₸${fmt(tot)}</div>
+    </div>`;
+  });
+  html+=`</div>`; c.innerHTML=html;
+}
+function shiftCos(n){ M.cosM+=n; if(M.cosM>11){M.cosM=0;M.cosY++;} if(M.cosM<0){M.cosM=11;M.cosY--;} renderCosts(document.getElementById('content')); }
+
+// OWNER — INCOME
+function renderIncome(c){
+  const yr=M.incY, mo=MONTHS[M.incM];
+  let mach=M.machines;
+  if(M.ownerFilter) mach=mach.filter(m=>m['Owner Name']===M.ownerFilter);
+  let grand=0;
+  const rows=mach.map(m=>{ const ir=M.income.find(r=>r.ID===m.ID)||{}; const v=incVal(ir,mo,yr); grand+=v; return {m,ir,v}; });
+  let html=`<div class="month-nav"><button class="month-btn" onclick="shiftInc(-1)">‹</button><div class="month-lbl">${mo} ${yr}</div><button class="month-btn" onclick="shiftInc(1)">›</button></div>`;
+  html+=`<div class="owner-pills"><div class="owner-pill ${!M.ownerFilter?'active':''}" onclick="M.ownerFilter=null;renderIncome(document.getElementById('content'))">All</div>${['Murat','Aray','Papa','Talgat'].map(o=>`<div class="owner-pill ${M.ownerFilter===o?'active':''}" onclick="M.ownerFilter='${o}';renderIncome(document.getElementById('content'))">${o}</div>`).join('')}</div>`;
+  html+=`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--text2);font-weight:600">TOTAL · ${mach.length} machines</span><span style="font-size:18px;font-weight:800;font-family:var(--fm);color:var(--green)">₸${fmt(grand)}</span></div>`;
+  html+=`<div class="section-lbl">Tap value to edit</div><div class="card">`;
+  rows.forEach(({m,ir,v})=>{
+    const rid='inc-'+m.ID.replace(/[^a-z0-9]/gi,'_');
+    html+=`<div class="mrow" style="align-items:center">
+      <div class="owner-dot" style="background:${ownerDot(m['Owner Name'])}"></div>
+      <div class="mrow-left"><div class="mrow-id">${m.ID}</div><div class="mrow-name">${m.Name}</div></div>
+      <div style="display:flex;align-items:center;gap:5px;flex-shrink:0"><span style="font-size:11px;color:var(--text3)">₸</span><input class="inc-input" id="${rid}" type="number" value="${v||''}" placeholder="0" inputmode="numeric" onchange="saveIncome('${m.ID}','${rid}')"></div>
+    </div>`;
+  });
+  html+=`</div><div class="save-btn" onclick="saveAllIncome('${mo}',${yr})">💾 Save All</div>`;
+  c.innerHTML=html;
+}
+function shiftInc(n){ M.incM+=n; if(M.incM>11){M.incM=0;M.incY++;} if(M.incM<0){M.incM=11;M.incY--;} renderIncome(document.getElementById('content')); }
+async function saveIncome(mid,rid){
+  const v=document.getElementById(rid)?.value;
+  const res=await mPost('saveMonthlyIncome',{id:mid,monthIndex:M.incM,amount:parseFloat(v)||0,year:M.incY});
+  if(res.success){ const ir=M.income.find(r=>r.ID===mid); if(ir) ir['Income '+MONTHS[M.incM]+' '+M.incY]=parseFloat(v)||0; toast('Saved','ok'); }
+  else toast('Error saving','err');
+}
+async function saveAllIncome(mo,yr){
+  toast('Saving…','info');
+  let mach=M.machines; if(M.ownerFilter) mach=mach.filter(m=>m['Owner Name']===M.ownerFilter);
+  for(const m of mach){
+    const rid='inc-'+m.ID.replace(/[^a-z0-9]/gi,'_');
+    const el=document.getElementById(rid); if(!el) continue;
+    const v=parseFloat(el.value)||0;
+    await mPost('saveMonthlyIncome',{id:m.ID,monthIndex:M.incM,amount:v,year:yr});
+    const ir=M.income.find(r=>r.ID===m.ID); if(ir) ir['Income '+mo+' '+yr]=v;
+  }
+  toast('All income saved ✓','ok');
+}
+
+// TECH — pages
+function renderTechMachines(c){
+  let html=`<div style="font-size:12px;color:var(--text2);margin-bottom:10px">${M.machines.length} machines assigned</div>`;
+  if(!M.machines.length){ html+=`<div class="empty"><div class="empty-icon">🤖</div><div>No machines assigned yet</div></div>`; c.innerHTML=html; return; }
+  html+=`<div class="card">`;
+  M.machines.forEach(m=>{
+    const insp=M.inspections.find(x=>x.ID===m.ID)||{};
+    html+=`<div class="mrow" onclick="M.selectedMachine='${m.ID}';showPage('entry')" style="cursor:pointer">
+      <div class="mrow-left"><div class="mrow-id">${m.ID}</div><div class="mrow-name">${m.Name}</div><div class="mrow-loc">${m.Location||m.Magazin||'—'}</div>${insp.inspBDate?`<div class="mrow-meta">Next: ${insp.inspBDate}</div>`:''}</div>
+      ${daysBadge(insp.daysUntil)}
+    </div>`;
+  });
+  html+=`</div>`; c.innerHTML=html;
+}
+function renderEntry(c){
+  const today=new Date().toISOString().split('T')[0];
+  c.innerHTML=`<div class="fgr"><label>Machine</label>
+    <select id="e-mid" onchange="M.selectedMachine=this.value">
+      <option value="">— select machine —</option>
+      ${M.machines.map(x=>`<option value="${x.ID}" ${M.selectedMachine===x.ID?'selected':''}>${x.ID} — ${x.Name}</option>`).join('')}
+    </select></div>
+  <div class="frow2">
+    <div class="fgr"><label>Date</label><input type="date" id="e-date" value="${today}"></div>
+    <div class="fgr"><label>M3 Reading</label><input type="number" id="e-m3" placeholder="821000" inputmode="numeric"></div>
+  </div>
+  <div class="fgr"><label>Filter changed?</label>
+    <select id="e-fc" onchange="document.getElementById('e-fdet').style.display=this.value==='yes'?'':'none'">
+      <option value="no">No — reading only</option><option value="yes">Yes — filter changed</option>
+    </select></div>
+  <div id="e-fdet" style="display:none">
+    <div class="fgr"><label>Filters changed</label>
+      <div class="filter-btns">
+        <div class="filter-btn sel" id="fb1" onclick="selF(1)"><div class="fbcount">1</div><div class="fblbl">filter</div><div class="fbcost">₸1,000</div></div>
+        <div class="filter-btn" id="fb2" onclick="selF(2)"><div class="fbcount">2</div><div class="fblbl">filters</div><div class="fbcost">₸1,700</div></div>
+        <div class="filter-btn" id="fb3" onclick="selF(3)"><div class="fbcount">3</div><div class="fblbl">filters</div><div class="fbcost">₸2,650</div></div>
+      </div></div></div>
+  <div class="fgr"><label>Notes (optional)</label><textarea id="e-notes" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);padding:12px 13px;color:var(--text);outline:none;width:100%;resize:none;height:70px" placeholder="Any notes…"></textarea></div>
+  <button class="submit-btn" id="submitBtn" onclick="submitEntry()">✓ Submit</button>`;
+  M.filterCount=1;
+}
+function selF(n){ M.filterCount=n; [1,2,3].forEach(i=>{ const b=document.getElementById('fb'+i); if(b) b.classList.toggle('sel',i===n); }); }
+async function submitEntry(){
+  const mid=document.getElementById('e-mid')?.value; if(!mid){toast('Select a machine','err');return;}
+  const m=M.machines.find(x=>x.ID===mid)||{};
+  const date=document.getElementById('e-date')?.value; if(!date){toast('Enter date','err');return;}
+  const m3=document.getElementById('e-m3')?.value; if(!m3){toast('Enter M3','err');return;}
+  const fc=document.getElementById('e-fc')?.value==='yes';
+  const notes=document.getElementById('e-notes')?.value||'';
+  const btn=document.getElementById('submitBtn'); btn.disabled=true; btn.textContent='Submitting…';
+  try{
+    await mPost('addDailyReading',{machineId:mid,machineName:m.Name||'',date,m3Reading:m3,enteredBy:M.user.name,notes});
+    M.readings.unshift({Date:date,'Machine ID':mid,'Machine Name':m.Name||'','M3 Reading':parseFloat(m3),'Entered By':M.user.name});
+    if(fc){
+      const lRes=await mPost('addFilterLog',{machineId:mid,machineName:m.Name||'',date,m3Reading:m3,opType:'filter_change',filtersChanged:M.filterCount,doneByUserId:M.user.userId,doneByName:M.user.name,technicianType:'external',notes});
+      if(lRes.logId) M.logs.unshift({'Log ID':lRes.logId,Date:date,'Machine ID':mid,'Machine Name':m.Name||'','M3 Reading':parseFloat(m3),'Operation Type':'filter_change','Filters Changed':M.filterCount,'Done By (Name)':M.user.name,'Technician Type':'external','Service Charge (₸)':MAINT_EXTERNAL+(FILTER_COSTS[M.filterCount]||0)});
+    }
+    try{ const insp=await mApi('getInspections'); M.inspections=(insp.inspections||[]).filter(x=>(M.user.assignedMachines||[]).includes(x.ID)); }catch(e){}
+    toast('✓ Submitted'+(fc?' + filter log':''),'ok');
+    M.selectedMachine=null; M.filterCount=1; setTimeout(()=>showPage('machines'),1400);
+  } catch(e){ toast('Error: '+e.message,'err'); }
+  finally{ btn.disabled=false; btn.textContent='✓ Submit'; }
+}
+function renderTechLogs(c){
+  const logs=M.logs.filter(l=>l['Operation Type']==='filter_change').slice(0,40);
+  let html=`<div style="font-size:11px;color:var(--text2);margin-bottom:10px">${logs.length} filter records</div>`;
+  if(!logs.length){ html+=`<div class="empty"><div class="empty-icon">📋</div><div>No records yet</div></div>`; c.innerHTML=html; return; }
+  html+=`<div class="card">`;
+  logs.forEach(l=>{ const ch=parseFloat(l['Service Charge (₸)'])||0; html+=`<div class="log-row"><div><div class="log-date">${l.Date} · ${l['Log ID']||''}</div><div class="log-name">${l['Machine Name']||l['Machine ID']}</div><div class="log-meta">${l['Filters Changed']||0} filter${(l['Filters Changed']||0)!==1?'s':''}</div></div>${ch>0?`<div class="log-charge">₸${fmt(ch)}</div>`:''}</div>`; });
+  html+=`</div>`; c.innerHTML=html;
+}
+function renderReadings(c){
+  const rds=M.readings.slice(0,50);
+  let html=`<div style="font-size:11px;color:var(--text2);margin-bottom:10px">${rds.length} readings</div>`;
+  if(!rds.length){ html+=`<div class="empty"><div class="empty-icon">📡</div><div>No readings yet</div></div>`; c.innerHTML=html; return; }
+  html+=`<div class="card">`;
+  rds.forEach(r=>{ html+=`<div class="log-row"><div><div class="log-date">${r.Date}</div><div class="log-name">${r['Machine Name']||r['Machine ID']}</div><div class="log-meta">${r['Machine ID']}</div></div><div style="font-family:var(--fm);font-weight:700;font-size:15px">${fmt(r['M3 Reading'])}</div></div>`; });
+  html+=`</div>`; c.innerHTML=html;
+}
+
+function toast(msg,type='ok'){
+  const w=document.getElementById('toasts'), t=document.createElement('div');
+  t.className='toast toast-'+(type==='ok'?'ok':type==='err'?'err':'info');
+  t.textContent=msg; w.appendChild(t); setTimeout(()=>t.remove(),3500);
+}
+(()=>{ try{ const u=sessionStorage.getItem('vtmapi'); if(u) document.getElementById('apiUrlInput').value=u; }catch(e){} })();
+
+</script>
+</body>
+</html>
