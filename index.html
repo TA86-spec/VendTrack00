@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>VendTrack CRM v4</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0e12;--bg2:#14141a;--bg3:#1c1c25;--bg4:#23232f;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.12);
+  --accent:#3b82f6;--accent2:#60a5fa;--a3:rgba(59,130,246,0.12);
+  --green:#4ade80;--red:#f87171;--yellow:#fbbf24;--purple:#a78bfa;
+  --cyan:#22d3ee;--orange:#fb923c;--teal:#2dd4bf;
+  --text:#e8e8f0;--text2:#8888a0;--text3:#444458;
+  --r:14px;--r2:10px;--r3:7px;--sidebar:240px;
+  --ff:'DM Sans',sans-serif;--fm:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--ff);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+input,select,textarea,button{font-family:inherit;font-size:inherit}
+button{cursor:pointer;border:none;background:none;color:inherit}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+.shell{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:var(--sidebar);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.slogo{padding:20px 16px 16px;border-bottom:1px solid var(--border)}
+.slogo-name{font-size:17px;font-weight:700;letter-spacing:-.4px}.slogo-name span{color:var(--accent)}
+.slogo-sub{font-size:9px;color:var(--text3);font-family:var(--fm);margin-top:2px}
+.snav{flex:1;padding:8px 0;overflow-y:auto}
+.snav-sec{padding:8px 14px 4px;font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3);font-family:var(--fm)}
+.nitem{display:flex;align-items:center;gap:9px;padding:8px 14px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;transition:all .15s}
+.nitem:hover{color:var(--text);background:var(--bg3)}
+.nitem.active{color:var(--accent);background:rgba(59,130,246,.1);border-right:2px solid var(--accent)}
+.sconn{padding:14px;border-top:1px solid var(--border)}
+.conn-status{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg3);border-radius:var(--r3);border:1px solid var(--border);cursor:pointer}
+.conn-status:hover{border-color:var(--border2)}
+.cdot{width:7px;height:7px;border-radius:50%;background:var(--text3);flex-shrink:0}
+.cdot.on{background:var(--green);box-shadow:0 0 8px var(--green)}.cdot.err{background:var(--red)}
+.clabel{font-size:12px;font-family:var(--fm);flex:1}
+.topbar{padding:20px 28px 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.page-title{font-size:22px;font-weight:700;letter-spacing:-.5px}
+.page-title span{color:var(--accent)}
+.topbar-right{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r3);font-size:13px;font-weight:600;transition:all .15s;cursor:pointer}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{opacity:.9}
+.btn-ghost{background:var(--bg3);color:var(--text);border:1px solid var(--border)}.btn-ghost:hover{border-color:var(--border2)}
+.btn-danger{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.2)}
+.btn-green{background:rgba(74,222,128,.1);color:var(--green);border:1px solid rgba(74,222,128,.2)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.page{display:none;padding:20px 28px 40px;flex:1}.page.active{display:block}
+.stats-row{display:grid;gap:12px;margin-bottom:20px}
+.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g6{grid-template-columns:repeat(6,1fr)}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.sc-blue::before{background:var(--accent)}.sc-green::before{background:var(--green)}.sc-red::before{background:var(--red)}
+.sc-yellow::before{background:var(--yellow)}.sc-purple::before{background:var(--purple)}.sc-cyan::before{background:var(--cyan)}.sc-orange::before{background:var(--orange)}.sc-teal::before{background:var(--teal)}
+.stat-label{font-size:10px;color:var(--text2);font-weight:500;text-transform:uppercase;letter-spacing:.6px;font-family:var(--fm);margin-bottom:6px}
+.stat-val{font-size:24px;font-weight:700;font-family:var(--fm);letter-spacing:-.5px;line-height:1}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:4px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
+.card-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text2);font-family:var(--fm)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{padding:9px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--text2);border-bottom:1px solid var(--border);white-space:nowrap;background:var(--bg3)}
+td{padding:9px 12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.search-wrap{position:relative;margin-bottom:12px}
+.search-ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3)}
+.search-inp{width:100%;padding:9px 12px 9px 34px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r3);color:var(--text);outline:none}
+.search-inp:focus{border-color:var(--accent)}
+.filter-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ftab{padding:5px 12px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--border);color:var(--text2);transition:all .15s}
+.ftab:hover{border-color:var(--border2);color:var(--text)}
+.ftab.active{background:var(--a3);border-color:var(--accent);color:var(--accent)}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;font-family:var(--fm)}
+.badge-green{background:rgba(74,222,128,.15);color:var(--green)}
+.badge-red{background:rgba(248,113,113,.15);color:var(--red)}
+.badge-yellow{background:rgba(251,191,36,.15);color:var(--yellow)}
+.badge-blue{background:var(--a3);color:var(--accent)}
+.badge-orange{background:rgba(251,146,60,.15);color:var(--orange)}
+.badge-purple{background:rgba(167,139,250,.15);color:var(--purple)}
+.badge-gray{background:var(--bg4);color:var(--text2)}
+.owner-murat{color:var(--orange)}.owner-aray{color:var(--accent)}.owner-papa{color:var(--purple)}.owner-talgat{color:var(--green)}
+.mly-nav{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.mly-btn{padding:6px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r3);cursor:pointer;color:var(--text2)}
+.mly-btn:hover{border-color:var(--border2);color:var(--text)}
+.mly-lbl{font-size:15px;font-weight:700;font-family:var(--fm)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);max-height:90vh;overflow-y:auto;width:520px}
+.modal-lg{width:680px}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:15px;font-weight:700}
+.modal-close{color:var(--text2);font-size:18px;padding:2px 6px}
+.modal-body{padding:20px}
+.fg{display:flex;flex-direction:column;gap:14px}
+.fgr{display:flex;flex-direction:column;gap:6px}
+.fgr label{font-size:12px;font-weight:600;color:var(--text2)}
+.fgr input,.fgr select,.fgr textarea{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r3);padding:8px 12px;color:var(--text);outline:none;width:100%}
+.fgr input:focus,.fgr select:focus,.fgr textarea:focus{border-color:var(--accent)}
+.fgr textarea{resize:vertical;min-height:70px}
+.frow{display:grid;gap:12px}
+.frow-2{grid-template-columns:1fr 1fr}
+.frow-3{grid-template-columns:1fr 1fr 1fr}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+.sec-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);font-family:var(--fm);margin:8px 0 6px}
+.insp-bar{height:6px;border-radius:3px;background:var(--bg3);overflow:hidden;margin-top:4px}
+.insp-fill{height:100%;border-radius:3px;transition:width .3s}
+.toast-wrap{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:8px;z-index:200}
+.toast{padding:10px 16px;border-radius:var(--r3);font-size:13px;font-weight:500;animation:slideIn .2s ease;border:1px solid transparent}
+.toast-ok{background:rgba(74,222,128,.15);border-color:rgba(74,222,128,.3);color:var(--green)}
+.toast-err{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.3);color:var(--red)}
+.toast-info{background:var(--a3);border-color:rgba(59,130,246,.3);color:var(--accent2)}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.inc-cell{padding:4px!important}
+.inc-cell input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:5px 7px;color:var(--text);text-align:right;font-family:var(--fm);font-size:12px}
+.inc-cell input:focus{border-color:var(--accent);outline:none}
+tfoot td{font-weight:700;font-family:var(--fm);font-size:12px;background:var(--bg3)!important}
+.progress-ring{display:inline-flex;align-items:center;gap:6px}
+.days-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.photo-preview{width:100%;max-height:200px;object-fit:cover;border-radius:var(--r3);margin-top:8px;display:none}
+.tech-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;background:var(--bg4);color:var(--text2)}
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="slogo">
+      <div class="slogo-name">💧 Vend<span>Track</span></div>
+      <div class="slogo-sub">CRM v4.1 — WATER FLEET</div>
+    </div>
+    <div class="snav">
+      <div class="snav-sec">Overview</div>
+      <div class="nitem active" onclick="nav('dash')">📊 Dashboard</div>
+      <div class="snav-sec">Operations</div>
+      <div class="nitem" onclick="nav('machines')">🤖 Machines</div>
+      <div class="nitem" onclick="nav('inspections')">🔧 Inspections</div>
+      <div class="nitem" onclick="nav('filterlog')">📋 Filter Log</div>
+      <div class="nitem" onclick="nav('readings')">📡 Daily Readings</div>
+      <div class="snav-sec">Finance</div>
+      <div class="nitem" onclick="nav('income')">💰 Monthly Income</div>
+      <div class="nitem" onclick="nav('costs')">📉 Monthly Costs</div>
+      <div class="nitem" onclick="nav('monthly')">📅 Tracker</div>
+      <div class="nitem" onclick="nav('owners')">👤 By Owner</div>
+      <div class="nitem" onclick="nav('techcharges')">🧾 Tech Timesheet</div>
+      <div class="snav-sec">Admin</div>
+      <div class="nitem" onclick="nav('users')">👥 Users</div>
+    </div>
+    <div class="sconn">
+      <div style="margin-bottom:8px">
+        <div style="font-size:10px;color:var(--text3);font-family:var(--fm);margin-bottom:5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase">Web App URL</div>
+        <input id="sidebarUrl" placeholder="Paste Apps Script URL…"
+          style="width:100%;padding:7px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:11px;font-family:var(--fm);outline:none"
+          onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'"
+          onkeydown="if(event.key==='Enter') connectFromSidebar()">
+        <button onclick="connectFromSidebar()" style="width:100%;margin-top:6px;padding:7px;background:var(--accent);color:#fff;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer">Connect ↵</button>
+        <button onclick="testConnection()" style="width:100%;margin-top:4px;padding:6px;background:var(--bg3);color:var(--text2);border:1px solid var(--border);border-radius:6px;font-size:11px;cursor:pointer">🔍 Test Connection</button>
+      </div>
+      <div class="conn-status" style="cursor:default">
+        <div class="cdot" id="cDot"></div>
+        <div class="clabel" id="cLabel">Not connected</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" id="pageTitle">Live <span>Dashboard</span></div>
+      <div class="topbar-right" id="topbarRight"></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dash">
+      <br>
+      <div class="stats-row g6" id="dashStats"></div>
+      <div class="two-col">
+        <div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">🏆 Top Machines by Income</span></div>
+            <div class="tbl-wrap"><table>
+              <thead><tr><th>Machine</th><th>Magazin</th><th>Owner</th><th>Income YTD</th><th>Profit</th><th>Next Insp</th></tr></thead>
+              <tbody id="topMachTbl"></tbody>
+            </table></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">👤 Owner Breakdown</span></div>
+            <div class="tbl-wrap"><table>
+              <thead><tr><th>Owner</th><th>Machines</th><th>Income</th><th>Profit</th></tr></thead>
+              <tbody id="ownerTbl"></tbody>
+            </table></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">🔔 Inspections Due ≤ 7 days</span></div>
+            <div id="inspDash" style="padding:12px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MACHINES -->
+    <div class="page" id="page-machines">
+      <br>
+      <div class="search-wrap"><span class="search-ic">🔍</span><input class="search-inp" id="mSch" placeholder="Search name, location, magazin…" oninput="renderMachines()"></div>
+      <div class="filter-tabs" id="mOwnerFilters"></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title" id="mTblTitle">All Machines</span>
+          <div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" onclick="exportMachines()">⬇ CSV</button></div>
+        </div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>ID</th><th>Name</th><th>Magazin</th><th>Owner</th><th>₸/L</th><th>Rental</th><th>SIM</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="mTbl"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- INSPECTIONS -->
+    <div class="page" id="page-inspections">
+      <br>
+      <div class="search-wrap"><span class="search-ic">🔍</span><input class="search-inp" id="inspSch" placeholder="Search machines…" oninput="renderInspections()"></div>
+      <div class="filter-tabs" id="inspOwnerFilters"></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Filter Change Predictions (auto-calculated)</span>
+          <div style="font-size:11px;color:var(--text3);font-family:var(--fm)">Threshold: 20,000 M3 · Max: 30 days</div>
+        </div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Machine</th><th>Owner</th><th>Insp A (Last change)</th><th>M3 at change</th><th>M3/day</th><th>M3 remaining</th><th>Insp B (Next)</th><th>Days left</th><th>Insp C (Prev)</th><th>M3 at Insp C</th></tr></thead>
+          <tbody id="inspTbl"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- FILTER LOG -->
+    <div class="page" id="page-filterlog">
+      <br>
+      <div class="filter-tabs" id="logTypeFilters"></div>
+      <div class="search-wrap"><span class="search-ic">🔍</span><input class="search-inp" id="logSch" placeholder="Search machine, technician…" oninput="renderFilterLog()"></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Filter Log — All Events</span>
+          <div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" onclick="exportFilterLog()">⬇ CSV</button></div>
+        </div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Log ID</th><th>Date</th><th>Machine</th><th>Operation</th><th>M3 Reading</th><th>Filters</th><th>Done By</th><th>Type</th><th>Charge ₸</th><th>Notes</th><th>Actions</th></tr></thead>
+          <tbody id="logTbl"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- DAILY READINGS -->
+    <div class="page" id="page-readings">
+      <br>
+      <div class="search-wrap"><span class="search-ic">🔍</span><input class="search-inp" id="rdSch" placeholder="Search machine…" oninput="renderReadings()"></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Daily M3 Counter Readings</span>
+          <button class="btn btn-primary btn-sm" onclick="openReadingModal()">+ Add Reading</button>
+        </div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Date</th><th>Machine ID</th><th>Machine Name</th><th>M3 Reading</th><th>Entered By</th><th>Notes</th></tr></thead>
+          <tbody id="rdTbl"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- MONTHLY INCOME -->
+    <div class="page" id="page-income">
+      <br>
+      <div class="filter-tabs" id="incOwnerFilters"></div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Monthly Income <span id="incYrLabel" style="font-family:var(--fm);font-size:11px;color:var(--text3)"></span></span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn btn-ghost btn-sm" onclick="shiftYear('inc',-1)">«</button>
+            <button class="btn btn-ghost btn-sm" onclick="shiftYear('inc',1)">»</button>
+            <button class="btn btn-ghost btn-sm" onclick="saveAllIncome()">💾 Save All</button>
+          </div>
+        </div>
+        <div class="tbl-wrap"><table id="incTable">
+          <thead><tr id="incHead"></tr></thead>
+          <tbody id="incBody"></tbody>
+          <tfoot><tr id="incFoot"></tr></tfoot>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- MONTHLY COSTS -->
+    <div class="page" id="page-costs">
+      <br>
+      <!-- Notification Banner -->
+      <div id="notifBanner" style="display:none;margin-bottom:12px;padding:12px 16px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.3);border-radius:var(--r);color:var(--yellow);font-size:13px"></div>
+      <div class="filter-tabs" id="cosOwnerFilters"></div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Monthly Costs</span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" onclick="shiftYear('cos',-1)" title="Prev year">‹‹</button>
+            <button class="btn btn-ghost btn-sm" onclick="shiftCosM(-1)" title="Prev month">‹</button>
+            <span id="cosLbl" style="font-family:var(--fm);font-size:13px;font-weight:600;min-width:130px;text-align:center">January 2026</span>
+            <button class="btn btn-ghost btn-sm" onclick="shiftCosM(1)" title="Next month">›</button>
+            <button class="btn btn-ghost btn-sm" onclick="shiftYear('cos',1)" title="Next year">››</button>
+            <button class="btn btn-green btn-sm" onclick="initMonth()" title="Fill Rental + QR for empty cells">⚡ Initialize Month</button>
+          </div>
+        </div>
+        <div id="cosContent"></div>
+      </div>
+      <!-- Tech Cost Entry Modal trigger note -->
+      <div style="margin-top:8px;font-size:11px;color:var(--text3)">
+        💡 Maintenance, Filters Changed, and Tech Costs are auto-written by the Mobile Form. Utility can be edited directly above.
+      </div>
+    </div>
+
+    <!-- MONTHLY TRACKER -->
+    <div class="page" id="page-monthly">
+      <br>
+      <div class="mly-nav">
+        <button class="mly-btn" onclick="shiftY(-1)">«</button>
+        <button class="mly-btn" onclick="shiftM(-1)">‹</button>
+        <div class="mly-lbl" id="mlyLbl"></div>
+        <button class="mly-btn" onclick="shiftM(1)">›</button>
+        <button class="mly-btn" onclick="shiftY(1)">»</button>
+        <div style="flex:1"></div>
+        <div class="filter-tabs" id="mlyOwnerFilters" style="margin:0"></div>
+      </div>
+      <div class="stats-row g4" id="mlyStats"></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title" id="mlyTT">Machine Breakdown</span><button class="btn btn-ghost btn-sm" onclick="exportMonthly()">⬇ CSV</button></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Machine</th><th>Owner</th><th>Income</th><th>Rental</th><th>QR</th><th>Maint</th><th>Filters</th><th>Utility</th><th>Tech Costs</th><th>Total Cost</th><th>Profit</th></tr></thead>
+          <tbody id="mlyBody"></tbody>
+          <tfoot><tr id="mlyFoot"></tr></tfoot>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- BY OWNER -->
+    <div class="page" id="page-owners">
+      <br>
+      <div class="owner-grid" id="ownerCards" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px"></div>
+      <div class="filter-tabs" id="ownTabsWrap"></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title" id="ownTT">All Machines</span><div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" onclick="debugCosts()">🔍 Debug Costs</button><button class="btn btn-ghost btn-sm" onclick="exportOwners()">⬇ CSV</button></div></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>ID</th><th>Name</th><th>Magazin</th><th>₸/L</th><th>Income YTD</th><th>Costs YTD</th><th>Tech Charges</th><th>Profit</th></tr></thead>
+          <tbody id="ownTbl"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- TECH CHARGES -->
+    <div class="page" id="page-techcharges">
+      <br>
+      <div class="mly-nav">
+        <button class="mly-btn" onclick="shiftTechM(-1)">‹</button>
+        <div class="mly-lbl" id="techMlyLbl"></div>
+        <button class="mly-btn" onclick="shiftTechM(1)">›</button>
+        <div style="flex:1"></div>
+        <button class="btn btn-ghost btn-sm" onclick="exportTechCharges()">⬇ CSV</button>
+      </div>
+      <div class="stats-row g3" id="techStats"></div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><span class="card-title">By Technician</span></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Technician</th><th>Type</th><th>Visits</th><th>Total ₸</th></tr></thead>
+            <tbody id="techByTechTbl"></tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">All Events This Month</span></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Date</th><th>Machine</th><th>Op</th><th>Tech</th><th>Charge ₸</th></tr></thead>
+            <tbody id="techEventsTbl"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="page" id="page-users">
+      <br>
+      <div class="card">
+        <div class="card-header"><span class="card-title">User Management</span>
+          <button class="btn btn-primary btn-sm" onclick="openUserModal()">+ Add User</button>
+        </div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>User ID</th><th>Name</th><th>Role</th><th>Owner</th><th>PIN</th><th>Default Charge</th><th>Assigned Machines</th><th>Active</th><th>Actions</th></tr></thead>
+          <tbody id="userTbl"></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Role Permissions</span></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Role</th><th>CRM Access</th><th>Mobile Form</th><th>Can Do</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge badge-red">admin</span></td><td>✅ Full</td><td>✅ Full</td><td>All actions, user management</td></tr>
+            <tr><td><span class="badge badge-blue">owner</span></td><td>✅ Full</td><td>✅ Full</td><td>All data entry including costs</td></tr>
+            <tr><td><span class="badge badge-green">filter_tech_external</span></td><td>❌ None</td><td>✅ Limited</td><td>M3 + date + filter count only (assigned machines)</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">🔧 Assign Machines to External Tech</span></div>
+        <div style="padding:16px">
+          <div class="fg">
+            <div class="frow frow-2">
+              <div class="fgr"><label>Select External Technician</label>
+                <select id="assign-tech" onchange="loadAssignedMachines()">
+                  <option value="">— select tech —</option>
+                </select>
+              </div>
+              <div class="fgr"><label>Inspection Deadline (optional)</label>
+                <input type="date" id="assign-bydate">
+              </div>
+            </div>
+            <div class="fgr"><label>Assign Machines <span style="color:var(--text3);font-weight:400">(check machines to assign)</span></label>
+              <div id="assign-machines-list" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px;max-height:200px;overflow-y:auto;padding:4px"></div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary btn-sm" onclick="saveAssignment()">📲 Save & Notify Tech</button>
+              <span id="assign-status" style="font-size:12px;color:var(--text3);align-self:center"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<div class="toast-wrap" id="toasts"></div>
+
+<!-- CONNECT MODAL -->
+<div class="overlay" id="connModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Connect to Google Sheets</div><button class="modal-close" onclick="closeM('connModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="fg">
+        <div class="fgr"><label>Apps Script Web App URL</label>
+          <input type="url" id="apiIn" placeholder="https://script.google.com/macros/s/…/exec">
+        </div>
+        <p style="font-size:12px;color:var(--text2)">Deploy as Web App (Execute as: Me, Access: Anyone) then paste URL here.</p>
+        <button class="btn btn-primary" style="align-self:flex-start" onclick="connectAPI()">Connect</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MACHINE MODAL -->
+<div class="overlay" id="machModal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><div class="modal-title" id="mModalTitle">Add Machine</div><button class="modal-close" onclick="closeM('machModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="fg">
+        <div class="sec-title">Machine Info</div>
+        <div class="frow frow-3">
+          <div class="fgr"><label>Machine ID *</label><input id="m-id" placeholder="M001"></div>
+          <div class="fgr"><label>Name *</label><input id="m-name" placeholder="Капитал Парк1"></div>
+          <div class="fgr"><label>Machine Type</label><input id="m-type" placeholder="Smartvend"></div>
+        </div>
+        <div class="frow frow-2">
+          <div class="fgr"><label>Location</label><input id="m-loc" placeholder="Street address"></div>
+          <div class="fgr"><label>Magazin (Store)</label><input id="m-mag" placeholder="Май маркет"></div>
+        </div>
+        <div class="frow frow-2">
+          <div class="fgr"><label>Telephone / Contact</label><input id="m-tel" placeholder="+7 747 …"></div>
+          <div class="fgr"><label>Brand</label><input id="m-brand" placeholder="Живая вода"></div>
+        </div>
+        <div class="sec-title">Ownership & Pricing</div>
+        <div class="frow frow-3">
+          <div class="fgr"><label>Owner Name</label>
+            <select id="m-owner"><option value="">— select —</option><option>Murat</option><option>Aray</option><option>Papa</option><option>Talgat</option></select>
+          </div>
+          <div class="fgr"><label>Rental Price (₸/mo)</label><input id="m-rental" type="number" placeholder="20000"></div>
+          <div class="fgr"><label>Payment Day</label><input id="m-paydate" placeholder="5"></div>
+        </div>
+        <div class="frow frow-2">
+          <div class="fgr"><label>Price per Litre (₸)</label><input id="m-price" type="number" placeholder="20"></div>
+          <div class="fgr"><label>Status</label>
+            <select id="m-status"><option value="активный">активный</option><option value="неактивный">неактивный</option></select>
+          </div>
+        </div>
+        <div class="sec-title">SIM Card</div>
+        <div class="frow frow-2">
+          <div class="fgr"><label>SIM / WiFi</label><input id="m-sim" placeholder="8 702 268 7958"></div>
+          <div class="fgr"><label>SIM Details</label><input id="m-simdet" placeholder="Актив, оплата 06 числа"></div>
+        </div>
+        <div class="fgr"><label>Notes</label><textarea id="m-notes" rows="2"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeM('machModal')">Cancel</button>
+      <button class="btn btn-primary" id="mSaveBtn" onclick="saveMachine()">Add Machine</button>
+    </div>
+  </div>
+</div>
+
+<!-- FILTER LOG MODAL -->
+<div class="overlay" id="logModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="logModalTitle">Log Operation</div><button class="modal-close" onclick="closeM('logModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="fg">
+        <div class="frow frow-2">
+          <div class="fgr"><label>Machine</label>
+            <select id="log-mid" onchange="fillLogMachine()"><option value="">— select —</option></select>
+          </div>
+          <div class="fgr"><label>Date</label><input type="date" id="log-date"></div>
+        </div>
+        <div class="frow frow-2">
+          <div class="fgr"><label>Operation Type</label>
+            <select id="log-type"><option value="filter_change">🔄 Filter Change</option><option value="inspection">🔍 Inspection (no filter)</option><option value="repair">🔧 Repair</option></select>
+          </div>
+          <div class="fgr"><label>M3 Reading</label><input type="number" id="log-m3" placeholder="821163"></div>
+        </div>
+        <div class="frow frow-2">
+          <div class="fgr"><label>Filters Changed</label><input type="number" id="log-filters" placeholder="0" value="0"></div>
+          <div class="fgr"><label>Done By</label>
+            <select id="log-user" onchange="fillLogUser()"><option value="">— select user —</option></select>
+          </div>
+        </div>
+        <div class="frow frow-2">
+          <div class="fgr"><label>Maintenance Type</label>
+            <select id="log-techtype" onchange="onMaintTypeChange()">
+              <option value="internal">Internal (₸0)</option>
+              <option value="external">External (₸3,000)</option>
+            </select>
+          </div>
+          <div class="fgr"><label>Tech/Repair Cost ₸ <span style="color:var(--text3);font-weight:400">(optional)</span></label>
+            <input type="number" id="log-charge" placeholder="0">
+          </div>
+        </div>
+        <div class="fgr" id="log-techcost-grp" style="display:none"><label>Tech Cost Notes</label><input id="log-techcostnote" placeholder="e.g. Pump replacement"></div>
+        <div class="fgr"><label>Photo URL (Google Drive link)</label><input id="log-photo" placeholder="https://drive.google.com/…"></div>
+        <div class="fgr"><label>Notes</label><textarea id="log-notes" rows="2"></textarea></div>
+        <div id="log-cost-preview" style="background:var(--bg3);border-radius:var(--r3);padding:10px 12px;font-size:12px;color:var(--text2);display:none">
+          <strong style="color:var(--text)">Cost preview:</strong><br>
+          <span id="log-maint-preview"></span> &nbsp; <span id="log-filter-preview"></span> &nbsp; <span id="log-tech-preview"></span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeM('logModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveFilterLog()">Save Log Entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- DAILY READING MODAL -->
+<div class="overlay" id="readingModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Add Daily M3 Reading</div><button class="modal-close" onclick="closeM('readingModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="fg">
+        <div class="frow frow-2">
+          <div class="fgr"><label>Machine</label>
+            <select id="rd-mid"><option value="">— select —</option></select>
+          </div>
+          <div class="fgr"><label>Date</label><input type="date" id="rd-date"></div>
+        </div>
+        <div class="fgr"><label>M3 Reading</label><input type="number" id="rd-m3" placeholder="821163"></div>
+        <div class="fgr"><label>Notes</label><input id="rd-notes" placeholder="Optional"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeM('readingModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveReading()">Save Reading</button>
+    </div>
+  </div>
+</div>
+
+<!-- USER MODAL -->
+<div class="overlay" id="userModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="userModalTitle">Add User</div><button class="modal-close" onclick="closeM('userModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="fg">
+        <div class="frow frow-2">
+          <div class="fgr"><label>User ID *</label><input id="u-id" placeholder="filter_aset"></div>
+          <div class="fgr"><label>Full Name *</label><input id="u-name" placeholder="Асет"></div>
+        </div>
+        <div class="frow frow-2">
+          <div class="fgr"><label>Role</label>
+            <select id="u-role" onchange="toggleUserFields()">
+              <option value="admin">Admin</option>
+              <option value="owner">Owner</option>
+              <option value="filter_tech_external">Filter Tech (External)</option>
+            </select>
+          </div>
+          <div class="fgr" id="u-owner-grp"><label>Owner Name</label>
+            <select id="u-owner"><option value="">None</option><option>Murat</option><option>Aray</option><option>Papa</option><option>Talgat</option></select>
+          </div>
+        </div>
+        <div class="frow frow-2">
+          <div class="fgr"><label>PIN (4 digits)</label><input id="u-pin" maxlength="4" placeholder="1234"></div>
+          <div class="fgr"><label>Google Email (optional)</label><input id="u-email" type="email" placeholder="user@gmail.com"></div>
+        </div>
+        <div class="fgr" id="u-charge-grp"><label>Default Service Charge ₸</label><input id="u-charge" type="number" placeholder="5000"></div>
+        <div class="fgr" id="u-machines-grp"><label>Assigned Machines <span style="color:var(--text3);font-weight:400">(comma-separated, blank = all)</span></label>
+          <input id="u-machines" placeholder="M001,M002,A003">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeM('userModal')">Cancel</button>
+      <button class="btn btn-primary" id="uSaveBtn" onclick="saveUser()">Add User</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const OWNERS=['Murat','Aray','Papa','Talgat'];
+const OWNER_COLORS={Murat:'orange',Aray:'blue',Papa:'purple',Talgat:'green'};
+const OP_LABELS={filter_change:'🔄 Filter Change',inspection:'🔍 Inspection',repair:'🔧 Repair'};
+const ROLE_BADGES={admin:'badge-red',owner:'badge-blue',filter_tech_external:'badge-green'};
+const FILTER_COSTS={1:1000,2:1700,3:2650};
+const MAINT_EXTERNAL=3000;
+
+const S = {
+  api:'', connected:false,
+  machines:[], filterLogs:[], readings:[], income:[], costs:[], users:[],
+  inspections:[],
+  mFilter:null, inspFilter:null, logFilter:null, ownFilter:null, mlyOwn:null,
+  mlyM:new Date().getMonth(), mlyY:new Date().getFullYear(),
+  incY:new Date().getFullYear(), cosY:new Date().getFullYear(), cosM:new Date().getMonth(), cosOwn:null,
+  techM:new Date().getMonth(), techY:new Date().getFullYear(),
+  editMid:null, editUid:null, notifications:[]
+};
+
+// nav
+const PAGE_TITLES={dash:'Live Dashboard',machines:'Machines',inspections:'Inspections',filterlog:'Filter Log',readings:'Daily Readings',income:'Monthly Income',costs:'Monthly Costs',monthly:'Monthly Tracker',owners:'By Owner',techcharges:'Tech Charges',users:'User Management'};
+function nav(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nitem').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  const ni=[...document.querySelectorAll('.nitem')].find(x=>x.getAttribute('onclick')==="nav('"+p+"')");
+  if(ni) ni.classList.add('active');
+  const t=PAGE_TITLES[p]||p; const sp=t.indexOf(' ');
+  document.getElementById('pageTitle').innerHTML=sp>-1?t.slice(0,sp+1)+'<span>'+t.slice(sp+1)+'</span>':t;
+  // Build topbar buttons
+  const tbr=document.getElementById('topbarRight'); tbr.innerHTML='';
+  if(p==='machines') tbr.innerHTML='<button class="btn btn-primary btn-sm" onclick="openMachModal()">+ Add Machine</button>';
+  if(p==='filterlog') tbr.innerHTML='<button class="btn btn-primary btn-sm" onclick="openLogModal()">+ Log Operation</button>';
+  if(p==='readings')  tbr.innerHTML='<button class="btn btn-primary btn-sm" onclick="openReadingModal()">+ Add Reading</button>';
+  if(p==='users')     tbr.innerHTML='<button class="btn btn-primary btn-sm" onclick="openUserModal()">+ Add User</button>';
+  // Render
+  if(p==='dash')         renderDash();
+  if(p==='machines')     { buildOwnerFilters('mOwnerFilters','mFilter',renderMachines); renderMachines(); }
+  if(p==='inspections')  { buildOwnerFilters('inspOwnerFilters','inspFilter',renderInspections); renderInspections(); }
+  if(p==='filterlog')    { buildLogTypeFilters(); renderFilterLog(); }
+  if(p==='readings')     renderReadings();
+  if(p==='income')       { buildOwnerFilters('incOwnerFilters',null,renderIncome); renderIncome(); }
+  if(p==='costs')        { buildOwnerFilters('cosOwnerFilters','cosOwn',renderCosts); renderCosts(); renderNotifBanner(); }
+  if(p==='monthly')      { buildOwnerFilters('mlyOwnerFilters','mlyOwn',renderMonthly); renderMonthly(); }
+  if(p==='owners')       renderOwners();
+  if(p==='techcharges')  renderTechCharges();
+  if(p==='users')        renderUsers();
+}
+
+// ── Connection ────────────────────────────────────────────────
+async function testConnection(){
+  const url = document.getElementById('sidebarUrl').value.trim();
+  if(!url){ toast('Paste your Apps Script URL first','err'); return; }
+  try{
+    const res = await fetch(url+'?action=getMachines', {redirect:'follow'});
+    const text = await res.text();
+    const preview = text.slice(0,300);
+    toast('HTTP '+res.status+' — '+(text.startsWith('{')||text.startsWith('[') ? 'JSON OK ✓' : 'Bad response: '+preview),'ok');
+    console.log('API test response:', text.slice(0,500));
+  } catch(e){
+    toast('Fetch failed: '+e.message,'err');
+    console.error('Connection test error:', e);
+  }
+}
+async function connectFromSidebar(){
+  const url = document.getElementById('sidebarUrl').value.trim();
+  if(!url){ toast('Paste your Apps Script URL first','err'); return; }
+  S.api = url;
+  try { sessionStorage.setItem('vtapi',url); } catch(e){}
+  try { location.hash = encodeURIComponent(url); } catch(e){}
+  setConn(false,'connecting...');
+  try {
+    await loadAll();
+    setConn(true);
+    toast('Connected to Google Sheets ✓','ok');
+    nav('dash');
+  } catch(e) {
+    setConn(false,'error');
+    toast('Connection failed: '+e.message,'err');
+  }
+}
+function openConn(){
+  // Try to restore URL from multiple storage locations (localStorage fails on file://)
+  const saved = S.api || tryGetUrl();
+  document.getElementById('apiIn').value = saved || '';
+  openM('connModal');
+}
+function tryGetUrl(){
+  try { return localStorage.getItem('vtapi'); } catch(e){}
+  try { return sessionStorage.getItem('vtapi'); } catch(e){}
+  try { const h=location.hash.slice(1); if(h.startsWith('http')) return decodeURIComponent(h); } catch(e){}
+  return '';
+}
+async function connectAPI(){
+  const url=document.getElementById('apiIn').value.trim();
+  if(!url) return;
+  S.api=url;
+  try{ document.getElementById('sidebarUrl').value=url; }catch(e){}
+  try { localStorage.setItem('vtapi',url); } catch(e){}
+  try { sessionStorage.setItem('vtapi',url); } catch(e){}
+  try { location.hash = encodeURIComponent(url); } catch(e){}
+  setConn(false,'connecting...');
+  try{
+    await loadAll();
+    setConn(true);
+    closeM('connModal');
+    toast('Connected to Google Sheets','ok');
+    nav('dash');
+  } catch(e){ setConn(false,'error'); toast('Connection failed: '+e.message,'err'); }
+}
+function setConn(on,lbl){
+  const d=document.getElementById('cDot'), l=document.getElementById('cLabel');
+  d.className='cdot'+(on?' on':lbl==='error'?' err':'');
+  l.textContent=on?'Live':lbl||'Not connected';
+  S.connected=on;
+}
+async function loadAll(){
+  const [m,fl,dr,inc,cos,u,insp,notif]=await Promise.all([
+    api('getMachines'),api('getFilterLog'),api('getDailyReadings'),
+    api('getMonthlyIncome'),api('getMonthlyCosts'),api('getUsers'),api('getInspections'),
+    api('getNotifications',{role:'owner'})
+  ]);
+  S.machines     = m.machines||[];
+  S.filterLogs   = fl.logs||[];
+  S.readings     = dr.readings||[];
+  S.income       = inc.income||[];
+  S.costs        = cos.costs||[];
+  S.users        = u.users||[];
+  S.inspections  = insp.inspections||[];
+  S.notifications= notif.notifications||[];
+}
+async function api(action,data={}){
+  if(!S.api){ loadDemo(); return {}; }
+  const url=S.api+'?action='+action+'&'+new URLSearchParams(data);
+  const res=await fetch(url, {redirect:'follow'});
+  const text=await res.text();
+  try{ return JSON.parse(text); }
+  catch(e){ console.error('API parse error for '+action+':', text.slice(0,200)); throw new Error('Invalid JSON from server'); }
+}
+async function apiPost(action,data){
+  if(!S.api) return {success:true};
+  // Google Apps Script Web Apps handle GET most reliably.
+  // Encode all params as query string — same approach as api()
+  const params=new URLSearchParams({action,...data});
+  const res=await fetch(S.api+'?'+params,{method:'GET',redirect:'follow'});
+  const text=await res.text();
+  try{ return JSON.parse(text); }
+  catch(e){ console.error('apiPost parse error:',text.slice(0,200)); return {success:false,error:'Invalid JSON'}; }
+}
+
+// ── Demo data ─────────────────────────────────────────────────
+function loadDemo(){
+  const today=new Date().toISOString().split('T')[0];
+  const d30=new Date(Date.now()+30*864e5).toISOString().split('T')[0];
+  const d5=new Date(Date.now()+5*864e5).toISOString().split('T')[0];
+  const d2=new Date(Date.now()+2*864e5).toISOString().split('T')[0];
+  S.machines=[
+    {ID:'M001',Name:'Капитал Парк1',Magazin:'Май маркет',Location:'Керей жанибек 50','Owner Name':'Murat','Price per litre':20,'Rental price':20000,'Sim Card':'8702268795',Status:'активный'},
+    {ID:'M012',Name:'Варшава',Magazin:'Варшава',Location:'Варшавская 4','Owner Name':'Murat','Price per litre':25,'Rental price':18000,'Sim Card':'8701234567',Status:'активный'},
+    {ID:'A001',Name:'Bek Mart',Magazin:'Bek Mart',Location:'Алматы р-н','Owner Name':'Aray','Price per litre':20,'Rental price':15000,Status:'активный'},
+    {ID:'P005',Name:'Номад1',Magazin:'Номад',Location:'Номад центр','Owner Name':'Papa','Price per litre':22,'Rental price':22000,Status:'активный'},
+    {ID:'T001',Name:'Магнит',Magazin:'Магнит',Location:'Магнит р-н','Owner Name':'Talgat','Price per litre':20,'Rental price':17000,Status:'активный'},
+  ];
+  S.filterLogs=[
+    {ID:'FL-001',Date:'2026-01-24','Machine ID':'M001','Machine Name':'Капитал Парк1','M3 Reading':821163,'Operation Type':'filter_change','Filters Changed':2,'Done By (User ID)':'admin','Done By (Name)':'Admin','Technician Type':'internal','Service Charge (₸)':0,Notes:'Regular change'},
+    {ID:'FL-002',Date:'2025-12-27','Machine ID':'M001','Machine Name':'Капитал Парк1','M3 Reading':812924,'Operation Type':'filter_change','Filters Changed':2,'Done By (User ID)':'admin','Done By (Name)':'Admin','Technician Type':'internal','Service Charge (₸)':0},
+    {ID:'FL-003',Date:'2026-02-07','Machine ID':'M012','Machine Name':'Варшава','M3 Reading':777000,'Operation Type':'filter_change','Filters Changed':3,'Done By (User ID)':'tech1','Done By (Name)':'Асет','Technician Type':'filter_tech','Service Charge (₸)':5000},
+    {ID:'FL-004',Date:'2026-01-15','Machine ID':'P005','Machine Name':'Номад1','M3 Reading':174901,'Operation Type':'inspection','Filters Changed':0,'Done By (User ID)':'admin','Done By (Name)':'Admin','Technician Type':'internal','Service Charge (₸)':0},
+  ];
+  S.readings=[
+    {Date:'2026-02-15','Machine ID':'M001','Machine Name':'Капитал Парк1','M3 Reading':823500,'Entered By':'admin'},
+    {Date:'2026-02-10','Machine ID':'M012','Machine Name':'Варшава','M3 Reading':781983,'Entered By':'admin'},
+  ];
+  S.users=[
+    {'User ID':'admin',Name:'Administrator',Role:'admin','Owner Name':'',PIN:'0000','Default Charge (₸)':0,'Assigned Machines':'',Active:true},
+    {'User ID':'tech1',Name:'Асет Жаксыбеков',Role:'filter_tech','Owner Name':'',PIN:'1234','Default Charge (₸)':5000,'Assigned Machines':'M001,M012',Active:true},
+    {'User ID':'rep1',Name:'Сервис ремонт',Role:'repair_tech','Owner Name':'',PIN:'5678','Default Charge (₸)':8000,'Assigned Machines':'',Active:true},
+  ];
+  // Build inspections from filterLogs
+  S.inspections=S.machines.map(m=>{
+    const changes=S.filterLogs.filter(l=>l['Machine ID']===m.ID&&l['Operation Type']==='filter_change').sort((a,b)=>new Date(a.Date)-new Date(b.Date));
+    if(!changes.length) return {...m,inspADate:null,inspBDate:null,inspCDate:null,daysUntil:null,dailyRate:0,m3Remaining:null};
+    const inspA=changes[changes.length-1],inspC=changes.length>=2?changes[changes.length-2]:null;
+    let rate=0;
+    if(inspC){ const days=(new Date(inspA.Date)-new Date(inspC.Date))/864e5; const diff=inspA['M3 Reading']-inspC['M3 Reading']; if(days>0) rate=diff/days; }
+    const recent=S.readings.filter(r=>r['Machine ID']===m.ID&&r.Date>=inspA.Date).sort((a,b)=>new Date(b.Date)-new Date(a.Date));
+    const cur=recent.length?recent[0]['M3 Reading']:inspA['M3 Reading'];
+    const used=Math.max(0,cur-inspA['M3 Reading']),rem=Math.max(0,20000-used);
+    const days=rate>0?Math.min(30,Math.round(rem/rate)):30;
+    const bDate=new Date(Date.now()+days*864e5).toISOString().split('T')[0];
+    return {...m,inspADate:inspA.Date,inspAM3:inspA['M3 Reading'],inspBDate:bDate,inspCDate:inspC?inspC.Date:null,inspCM3:inspC?inspC['M3 Reading']:null,daysUntil:days,dailyRate:Math.round(rate),m3SinceChange:Math.round(used),m3Remaining:Math.round(rem)};
+  });
+  // Build income/costs
+  S.income=S.machines.map(m=>{ const o={ID:m.ID,Name:m.Name}; MONTHS.forEach(mo=>o[`Income ${mo} 2026`]=Math.round(Math.random()*200000+50000)); return o; });
+  S.costs=S.machines.map(m=>{ const o={ID:m.ID,Name:m.Name,['Owner Name']:m['Owner Name']}; MONTHS.forEach(mo=>{ const r=m['Rental price']||0,maint=Math.round(Math.random()*5000),oth=Math.round(Math.random()*2000); o[`Rental ${mo} 2026`]=r; o[`Maintenance ${mo} 2026`]=maint; o[`Others ${mo} 2026`]=oth; o[`TechCharges ${mo} 2026`]=0; o[`Total ${mo} 2026`]=r+maint+oth; }); return o; });
+  setConn(false,'Demo mode');
+  return {};
+}
+
+// ── Render Dashboard ──────────────────────────────────────────
+function renderDash(){
+  const inc=getIncomeTotals(), cos=getCostTotals();
+  const totalI=Object.values(inc).reduce((s,v)=>s+v,0);
+  const totalC=Object.values(cos).reduce((s,v)=>s+v,0);
+  const due=S.inspections.filter(i=>i.daysUntil!==null&&i.daysUntil<=7).length;
+  const techM=S.filterLogs.filter(l=>new Date(l.Date).getMonth()===new Date().getMonth()&&parseFloat(l['Service Charge (₸)'])>0).reduce((s,l)=>s+(parseFloat(l['Service Charge (₸)'])||0),0);
+  document.getElementById('dashStats').innerHTML=`
+    ${sc('blue','🤖 Total Machines',S.machines.length,S.machines.filter(m=>m.Status==='активный').length+' active')}
+    ${sc('green','💰 Income YTD','₸'+fmt(totalI),'')}
+    ${sc('red','📉 Costs YTD','₸'+fmt(totalC),'')}
+    ${sc('cyan','📈 Net Profit','₸'+fmt(totalI-totalC),totalI>totalC?'▲ Positive':'▼ Negative')}
+    ${sc('yellow','🔔 Inspections Due',due,'≤ 7 days')}
+    ${sc('orange','🧾 Tech Charges','₸'+fmt(techM),'This month')}
+  `;
+  // Top machines
+  const top=[...S.machines].map(m=>({...m,inc:getIncomeTotals()[m.ID]||0,cos:getCostTotals()[m.ID]||0})).sort((a,b)=>b.inc-a.inc).slice(0,8);
+  document.getElementById('topMachTbl').innerHTML=top.map(m=>{
+    const insp=S.inspections.find(i=>i.ID===m.ID);
+    const days=insp?.daysUntil??null;
+    const inspBDate=insp?.inspBDate||null;
+    // Show exact date with colour coding: red=overdue, yellow=≤7d, green=ok, dash=no data
+    const inspCell = inspBDate
+      ? `<span style="font-size:12px;font-family:var(--fm);font-weight:600;color:${days<=0?'var(--red)':days<=7?'var(--yellow)':'var(--green)'}">${inspBDate}</span>`
+      : `<span style="color:var(--text3)">—</span>`;
+    return `<tr><td><strong>${m.ID}</strong><br><span style="color:var(--text2);font-size:11px">${m.Name}</span></td>
+      <td>${m.Magazin||''}</td><td><span class="owner-${(m['Owner Name']||'').toLowerCase()}">${m['Owner Name']||''}</span></td>
+      <td style="font-family:var(--fm)">₸${fmt(m.inc)}</td>
+      <td style="font-family:var(--fm);color:${m.inc-m.cos>=0?'var(--green)':'var(--red)'}">₸${fmt(m.inc-m.cos)}</td>
+      <td>${inspCell}</td></tr>`;
+  }).join('');
+  // Owner breakdown
+  const ob=getOwnerBreakdown();
+  document.getElementById('ownerTbl').innerHTML=OWNERS.filter(o=>ob[o]).map(o=>{
+    const d=ob[o];
+    return `<tr><td><span class="owner-${o.toLowerCase()}">${o}</span></td><td>${d.machines}</td>
+      <td style="font-family:var(--fm)">₸${fmt(d.income)}</td>
+      <td style="font-family:var(--fm);color:${d.profit>=0?'var(--green)':'var(--red)'}">₸${fmt(d.profit)}</td></tr>`;
+  }).join('');
+  // Inspections due
+  const duelist=S.inspections.filter(i=>i.daysUntil!==null&&i.daysUntil<=7).sort((a,b)=>a.daysUntil-b.daysUntil);
+  document.getElementById('inspDash').innerHTML=duelist.length?duelist.map(i=>
+    `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+      <div><span style="font-weight:600">${i.ID}</span> <span style="color:var(--text2);font-size:12px">${i.Name}</span></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:11px;color:var(--text2)">M3 rem: ${fmt(i.m3Remaining)}</span>
+        <span style="font-size:12px;font-family:var(--fm);font-weight:600;color:${i.daysUntil<=0?'var(--red)':'var(--yellow)'}">${i.inspBDate||''}</span>
+      </div>
+    </div>`).join(''):'<p style="color:var(--text3);font-size:13px">No inspections due within 7 days ✅</p>';
+}
+
+// ── Machines ──────────────────────────────────────────────────
+function buildOwnerFilters(containerId, stateKey, cb){
+  const el=document.getElementById(containerId); if(!el) return;
+  const cur=stateKey?S[stateKey]:null;
+  el.innerHTML=['All',...OWNERS].map(o=>
+    `<div class="ftab${(o==='All'&&!cur)||(o===cur)?' active':''}" onclick="setF('${containerId}','${stateKey||''}','${o}',this,${cb.name})">${o==='All'?'All Owners':'<span class="owner-'+o.toLowerCase()+'">'+o+'</span>'}</div>`
+  ).join('');
+}
+function setF(cid,sk,val,el,cb){
+  document.querySelectorAll('#'+cid+' .ftab').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  if(sk) S[sk]=val==='All'?null:val;
+  cb();
+}
+function renderMachines(){
+  const q=(document.getElementById('mSch')?.value||'').toLowerCase();
+  let rows=S.machines.filter(m=>{
+    if(S.mFilter&&m['Owner Name']!==S.mFilter) return false;
+    if(q&&!((m.ID+m.Name+m.Magazin+m.Location).toLowerCase().includes(q))) return false;
+    return true;
+  });
+  document.getElementById('mTbl').innerHTML=rows.map(m=>`
+    <tr>
+      <td style="font-family:var(--fm);font-size:12px">${m.ID}</td>
+      <td><strong>${m.Name}</strong></td>
+      <td style="color:var(--text2)">${m.Magazin||'—'}</td>
+      <td><span class="owner-${(m['Owner Name']||'').toLowerCase()}">${m['Owner Name']||'—'}</span></td>
+      <td style="font-family:var(--fm)">₸${m['Price per litre']||0}</td>
+      <td style="font-family:var(--fm)">₸${fmt(m['Rental price']||0)}</td>
+      <td style="font-size:11px;color:var(--text3)">${m['Sim Card']||'—'}</td>
+      <td>${statusBadge(m.Status)}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="editMach('${m.ID}')">✏</button>
+          <button class="btn btn-danger btn-sm" onclick="delMach('${m.ID}')">🗑</button></td>
+    </tr>`).join('');
+}
+
+// ── Inspections ───────────────────────────────────────────────
+function renderInspections(){
+  const q=(document.getElementById('inspSch')?.value||'').toLowerCase();
+  let rows=S.inspections.filter(i=>{
+    if(S.inspFilter&&i['Owner Name']!==S.inspFilter) return false;
+    if(q&&!(i.ID+i.Name).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('inspTbl').innerHTML=rows.map(i=>{
+    const pct=i.m3Remaining!==null?Math.round((1-i.m3Remaining/20000)*100):0;
+    const barColor=i.daysUntil<=0?'var(--red)':i.daysUntil<=7?'var(--yellow)':'var(--green)';
+    return `<tr>
+      <td><strong>${i.ID}</strong><br><span style="font-size:11px;color:var(--text2)">${i.Name}</span></td>
+      <td><span class="owner-${(i['Owner Name']||'').toLowerCase()}">${i['Owner Name']||'—'}</span></td>
+      <td style="font-size:12px">${i.inspADate||'—'}</td>
+      <td style="font-family:var(--fm);font-size:12px">${i.inspAM3?fmt(i.inspAM3):'—'}</td>
+      <td style="font-family:var(--fm);font-size:12px">${i.dailyRate?fmt(i.dailyRate)+'/ day':'—'}</td>
+      <td>
+        <div style="font-family:var(--fm);font-size:12px">${i.m3Remaining!==null?fmt(i.m3Remaining)+' M3':'—'}</div>
+        ${i.m3Remaining!==null?`<div class="insp-bar"><div class="insp-fill" style="width:${pct}%;background:${barColor}"></div></div>`:''}
+      </td>
+      <td style="font-size:12px">${i.inspBDate||'—'}</td>
+      <td>${daysBadge(i.daysUntil)}</td>
+      <td style="font-size:12px;color:var(--text3)">${i.inspCDate||'—'}</td>
+      <td style="font-size:12px;color:var(--text3);font-family:var(--fm)">${i.inspCM3!=null?fmt(i.inspCM3):'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Filter Log ────────────────────────────────────────────────
+function buildLogTypeFilters(){
+  const el=document.getElementById('logTypeFilters'); if(!el) return;
+  const types=['All','filter_change','inspection','repair'];
+  el.innerHTML=types.map(t=>
+    `<div class="ftab${(!S.logFilter&&t==='All')||(S.logFilter===t)?' active':''}" onclick="setLogType('${t}',this)">${t==='All'?'All Types':OP_LABELS[t]||t}</div>`
+  ).join('');
+}
+function setLogType(t,el){
+  document.querySelectorAll('#logTypeFilters .ftab').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active'); S.logFilter=t==='All'?null:t; renderFilterLog();
+}
+function renderFilterLog(){
+  const q=(document.getElementById('logSch')?.value||'').toLowerCase();
+  let rows=S.filterLogs.filter(l=>{
+    if(S.logFilter&&l['Operation Type']!==S.logFilter) return false;
+    if(q&&!(l['Machine ID']+l['Machine Name']+l['Done By (Name)']).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('logTbl').innerHTML=rows.map(l=>`
+    <tr>
+      <td style="font-family:var(--fm);font-size:11px;color:var(--text3)">${l['Log ID']||'—'}</td>
+      <td>${l.Date||'—'}</td>
+      <td><strong>${l['Machine ID']}</strong><br><span style="font-size:11px;color:var(--text2)">${l['Machine Name']}</span></td>
+      <td>${opBadge(l['Operation Type'])}</td>
+      <td style="font-family:var(--fm)">${l['M3 Reading']?fmt(l['M3 Reading']):'—'}</td>
+      <td style="font-family:var(--fm)">${l['Filters Changed']||0}</td>
+      <td>${l['Done By (Name)']||'—'}</td>
+      <td>${techBadge(l['Technician Type'])}</td>
+      <td style="font-family:var(--fm);color:${parseFloat(l['Service Charge (₸)'])>0?'var(--yellow)':'var(--text3)'}">
+        ${parseFloat(l['Service Charge (₸)'])>0?'₸'+fmt(l['Service Charge (₸)']):'—'}
+      </td>
+      <td style="font-size:11px;color:var(--text2);max-width:120px;overflow:hidden;text-overflow:ellipsis">${l.Notes||'—'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="delLog('${l['Log ID']}')">🗑</button></td>
+    </tr>`).join('');
+}
+
+// ── Daily Readings ────────────────────────────────────────────
+function renderReadings(){
+  const q=(document.getElementById('rdSch')?.value||'').toLowerCase();
+  let rows=S.readings.filter(r=>!q||(r['Machine ID']+r['Machine Name']).toLowerCase().includes(q));
+  document.getElementById('rdTbl').innerHTML=rows.map(r=>`
+    <tr>
+      <td>${r.Date}</td>
+      <td style="font-family:var(--fm)">${r['Machine ID']}</td>
+      <td>${r['Machine Name']}</td>
+      <td style="font-family:var(--fm);font-weight:600">${fmt(r['M3 Reading'])}</td>
+      <td style="color:var(--text2)">${r['Entered By']||'—'}</td>
+      <td style="color:var(--text2);font-size:11px">${r.Notes||'—'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="delReading('${r['Machine ID']}','${r.Date}',${r['M3 Reading']})">🗑</button></td>
+    </tr>`).join('');
+}
+
+// ── Income ────────────────────────────────────────────────────
+function shiftYear(mode,n){ if(mode==='inc') S.incY+=n; else S.cosY+=n; mode==='inc'?renderIncome():renderCosts(); }
+function renderIncome(){
+  const yr=S.incY;
+  document.getElementById('incYrLabel').textContent=yr;
+  const head=document.getElementById('incHead');
+  const body=document.getElementById('incBody');
+  const foot=document.getElementById('incFoot');
+  head.innerHTML='<th>Machine</th><th>Owner</th>'+MONTHS.map(m=>`<th>${m.slice(0,3)}</th>`).join('')+'<th>YTD</th>';
+  let rows=S.income;
+  const monthTotals=new Array(12).fill(0);
+  body.innerHTML=rows.map(r=>{
+    const m=S.machines.find(x=>x.ID===r.ID)||{};
+    const vals=MONTHS.map(mo=>parseFloat(r[`Income ${mo} ${yr}`])||0);
+    const ytd=vals.reduce((s,v)=>s+v,0);
+    vals.forEach((v,i)=>monthTotals[i]+=v);
+    return `<tr>
+      <td><strong>${r.ID}</strong> <span style="color:var(--text2);font-size:11px">${r.Name||''}</span></td>
+      <td><span class="owner-${(m['Owner Name']||'').toLowerCase()}">${m['Owner Name']||''}</span></td>
+      ${vals.map((v,i)=>`<td class="inc-cell"><input type="number" value="${v}" onchange="S.income.find(x=>x.ID==='${r.ID}')['Income ${MONTHS[i]} ${yr}']=parseFloat(this.value)||0;renderIncome();" style="min-width:70px"></td>`).join('')}
+      <td style="font-family:var(--fm);font-weight:600">₸${fmt(ytd)}</td>
+    </tr>`;
+  }).join('');
+  const grandTotal=monthTotals.reduce((s,v)=>s+v,0);
+  foot.innerHTML=`<td colspan="2">TOTAL</td>${monthTotals.map(v=>`<td style="font-family:var(--fm)">₸${fmt(v)}</td>`).join('')}<td style="font-family:var(--fm)">₸${fmt(grandTotal)}</td>`;
+}
+async function saveAllIncome(){
+  toast('Saving income…','info');
+  const yr=S.incY;
+  for(const r of S.income){
+    for(let mi=0;mi<12;mi++){
+      const amount=r[`Income ${MONTHS[mi]} ${yr}`]||0;
+      await apiPost('saveMonthlyIncome',{id:r.ID,monthIndex:mi,amount,year:yr});
+    }
+  }
+  toast('Income saved ✓','ok');
+}
+
+// ── Costs ─────────────────────────────────────────────────────
+function shiftCosM(n){ S.cosM=(S.cosM+n+12)%12; if(n<0&&S.cosM===11) S.cosY--; if(n>0&&S.cosM===0) S.cosY++; renderCosts(); }
+function renderCosts(){
+  const yr=S.cosY, mi=S.cosM, mo=MONTHS[mi];
+  const lbl=document.getElementById('cosLbl'); if(lbl) lbl.textContent=mo+' '+yr;
+  let rows=S.costs;
+  if(S.cosOwn) rows=rows.filter(r=>{ const m=S.machines.find(x=>x.ID===r.ID); return m&&m['Owner Name']===S.cosOwn; });
+  const COLS=['Rental','QR','Maintenance','FiltersChanged','Utility','TechCosts'];
+  const LABELS=['Rental','QR','Maint.','Filters','Utility','Tech Costs'];
+  const RO_COLS=['Rental','QR','Maintenance','FiltersChanged','TechCosts']; // auto-written, not editable here
+  const EDITABLE=['Utility'];
+  let totals=new Array(COLS.length).fill(0);
+  let totTotal=0;
+  let html='<div style="overflow-x:auto"><table><thead><tr><th>Machine</th><th>Owner</th>';
+  LABELS.forEach((l,i)=>{ html+=`<th title="${COLS[i]}">${l} ₸${EDITABLE.includes(COLS[i])?'<span style="font-size:9px;color:var(--accent)"> ✏</span>':''}</th>`; });
+  html+='<th>Total ₸</th></tr></thead><tbody>';
+  for(const r of rows){
+    const m=S.machines.find(x=>x.ID===r.ID)||{};
+    const vals=COLS.map(c=>parseFloat(r[c+' '+mo+' '+yr])||0);
+    const tot=parseFloat(r['Total '+mo+' '+yr])||vals.reduce((s,v)=>s+v,0);
+    vals.forEach((v,i)=>totals[i]+=v); totTotal+=tot;
+    html+=`<tr><td><strong>${r.ID}</strong> <span style="color:var(--text2);font-size:11px">${r.Name||''}</span></td>`;
+    html+=`<td><span class="owner-${(m['Owner Name']||'').toLowerCase()}">${m['Owner Name']||''}</span></td>`;
+    vals.forEach((v,i)=>{
+      const col=COLS[i];
+      if(EDITABLE.includes(col)){
+        html+=`<td class="inc-cell"><input type="number" value="${v}" onchange="setCostNew('${r.ID}','${mo}','${col}',this.value,${yr})"></td>`;
+      } else {
+        const color=v>0?'var(--text)':'var(--text3)';
+        html+=`<td style="font-family:var(--fm);font-size:12px;color:${color}">${v>0?'₸'+fmt(v):'—'}</td>`;
+      }
+    });
+    html+=`<td style="font-family:var(--fm);font-weight:600">₸${fmt(tot)}</td></tr>`;
+  }
+  html+=`<tr style="background:var(--bg3);font-weight:700"><td colspan="2">TOTAL (${rows.length} machines)</td>`;
+  totals.forEach(v=>{ html+=`<td style="font-family:var(--fm)">₸${fmt(v)}</td>`; });
+  html+=`<td style="font-family:var(--fm)">₸${fmt(totTotal)}</td></tr>`;
+  html+='</tbody></table></div>';
+  document.getElementById('cosContent').innerHTML=html;
+}
+function setCostNew(id,mo,col,val,yr){
+  const r=S.costs.find(x=>x.ID===id); if(!r) return;
+  r[col+' '+mo+' '+yr]=parseFloat(val)||0;
+}
+async function saveCostCell(id,mo,col,val,yr){
+  const mi=MONTHS.indexOf(mo);
+  await apiPost('saveUtility',{id,monthIndex:mi,amount:val,year:yr});
+}
+async function initMonth(){
+  const mo=MONTHS[S.cosM], yr=S.cosY;
+  if(!confirm('Initialize '+mo+' '+yr+'?\nThis will fill Rental (from Machines sheet) and QR (₸3,000) for all machines where these fields are currently empty.')) return;
+  toast('Initializing '+mo+' '+yr+'…','info');
+  const res=await apiPost('initializeMonth',{month:S.cosM,year:yr});
+  if(res.success){
+    toast('✓ '+res.filled+' cells filled for '+res.month+' '+res.year,'ok');
+    // Reload costs from server
+    const fresh=await api('getMonthlyCosts');
+    S.costs=fresh.costs||S.costs;
+    renderCosts();
+  } else toast('Error: '+(res.error||'unknown'),'err');
+}
+async function saveUtilityCell(id,mo,col,val,yr){
+  const mi=MONTHS.indexOf(mo);
+  const res=await apiPost('saveUtility',{id,monthIndex:mi,amount:parseFloat(val)||0,year:yr});
+  if(res.success) toast('Utility saved','ok');
+  else toast('Error saving utility','err');
+}
+
+// ── Monthly Tracker ───────────────────────────────────────────
+function shiftM(n){S.mlyM+=n;if(S.mlyM>11){S.mlyM=0;S.mlyY++;}if(S.mlyM<0){S.mlyM=11;S.mlyY--;}renderMonthly();}
+function shiftY(n){S.mlyY+=n;renderMonthly();}
+function renderMonthly(){
+  const yr=S.mlyY,mi=S.mlyM,mo=MONTHS[mi];
+  document.getElementById('mlyLbl').textContent=`${mo} ${yr}`;
+  let mach=S.machines.filter(m=>!S.mlyOwn||m['Owner Name']===S.mlyOwn);
+  let totI=0,totR=0,totQR=0,totM=0,totF=0,totU=0,totT=0;
+  const rows=mach.map(m=>{
+    const ir=S.income.find(r=>r.ID===m.ID)||{};
+    const cr=S.costs.find(r=>r.ID===m.ID)||{};
+    const inc=parseFloat(ir['Income '+mo+' '+yr])||0;
+    const rent=parseFloat(cr['Rental '+mo+' '+yr])||0;
+    const qr=parseFloat(cr['QR '+mo+' '+yr])||0;
+    const maint=parseFloat(cr['Maintenance '+mo+' '+yr])||0;
+    const filters=parseFloat(cr['FiltersChanged '+mo+' '+yr])||0;
+    const util=parseFloat(cr['Utility '+mo+' '+yr])||0;
+    const tech=parseFloat(cr['TechCosts '+mo+' '+yr])||0;
+    const cost=parseFloat(cr['Total '+mo+' '+yr])||rent+qr+maint+filters+util+tech;
+    const profit=inc-cost;
+    totI+=inc;totR+=rent;totQR+=qr;totM+=maint;totF+=filters;totU+=util;totT+=tech;
+    return `<tr><td><strong>${m.ID}</strong><br><span style="color:var(--text2);font-size:11px">${m.Name}</span></td>
+      <td><span class="owner-${(m['Owner Name']||'').toLowerCase()}">${m['Owner Name']||''}</span></td>
+      <td style="font-family:var(--fm)">₸${fmt(inc)}</td>
+      <td style="font-family:var(--fm)">₸${fmt(rent)}</td>
+      <td style="font-family:var(--fm)">₸${fmt(qr)}</td>
+      <td style="font-family:var(--fm)">₸${fmt(maint)}</td>
+      <td style="font-family:var(--fm)">₸${fmt(filters)}</td>
+      <td style="font-family:var(--fm)">₸${fmt(util)}</td>
+      <td style="font-family:var(--fm);color:${tech>0?'var(--yellow)':'var(--text3)'}">₸${fmt(tech)}</td>
+      <td style="font-family:var(--fm)">₸${fmt(cost)}</td>
+      <td style="font-family:var(--fm);font-weight:600;color:${profit>=0?'var(--green)':'var(--red)'}">₸${fmt(profit)}</td>
+    </tr>`;
+  });
+  const totCost=totR+totQR+totM+totF+totU+totT;
+  document.getElementById('mlyStats').innerHTML=
+    sc('green','💰 Income','₸'+fmt(totI),'')+sc('red','📉 Costs','₸'+fmt(totCost),'')+
+    sc('yellow','🧾 Tech Costs','₸'+fmt(totT),'')+sc('cyan','📈 Profit','₸'+fmt(totI-totCost),'');
+  document.getElementById('mlyBody').innerHTML=rows.join('');
+  document.getElementById('mlyFoot').innerHTML=`<td colspan="2">TOTAL (${mach.length} machines)</td><td>₸${fmt(totI)}</td><td>₸${fmt(totR)}</td><td>₸${fmt(totQR)}</td><td>₸${fmt(totM)}</td><td>₸${fmt(totF)}</td><td>₸${fmt(totU)}</td><td>₸${fmt(totT)}</td><td>₸${fmt(totCost)}</td><td style="color:${totI-totCost>=0?'var(--green)':'var(--red)'}">₸${fmt(totI-totCost)}</td>`;
+}
+
+// ── By Owner ──────────────────────────────────────────────────
+function debugCosts(){
+  if(!S.costs.length){ toast('S.costs is EMPTY — costs not loaded','err'); console.log('S.costs is empty'); return; }
+  const r=S.costs[0];
+  const allKeys=Object.keys(r);
+  const yearKeys=allKeys.filter(k=>k.includes('2026'));
+  console.log('=== S.costs[0] ALL KEYS ===');
+  console.log('ID:', r.ID, 'Name:', r.Name);
+  console.log('Year keys:', yearKeys);
+  console.log('Full object:', JSON.stringify(r).slice(0,1000));
+  // Show in page
+  const msg = 'ID='+r.ID+' | Total keys: '+allKeys.length+' | Year keys: '+yearKeys.length+' | First 3: '+yearKeys.slice(0,3).join(', ');
+  toast(msg, yearKeys.length>0?'ok':'err');
+  // Also show in a visible div
+  const existing=document.getElementById('debugOut');
+  const div=existing||document.createElement('div');
+  div.id='debugOut';
+  div.style.cssText='position:fixed;top:60px;right:20px;background:#1c1c25;border:1px solid #3b82f6;border-radius:8px;padding:14px;z-index:999;max-width:500px;font-size:12px;font-family:monospace;max-height:300px;overflow-y:auto';
+  div.innerHTML='<b>S.costs[0] debug</b> <button onclick="this.parentNode.remove()" style="float:right;cursor:pointer">✕</button><br><b>ID:</b> '+r.ID+'<br><b>Name:</b> '+r.Name+'<br><b>All keys ('+allKeys.length+'):</b><br>'+allKeys.map(k=>'<span style="color:'+(r[k]&&r[k]!==0?'#4ade80':'#444458')+'">'+k+': '+r[k]+'</span>').join('<br>');
+  if(!existing) document.body.appendChild(div);
+}
+function renderOwners(){
+  const ob=getOwnerBreakdown();
+  document.getElementById('ownerCards').innerHTML=OWNERS.map(o=>{
+    const d=ob[o]||{machines:0,income:0,costs:0,profit:0};
+    return `<div class="card" style="margin:0">
+      <div style="padding:14px">
+        <div class="stat-label owner-${o.toLowerCase()}">${o}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+          <div><div class="stat-label">Machines</div><div style="font-size:20px;font-weight:700;font-family:var(--fm)">${d.machines}</div></div>
+          <div><div class="stat-label">Income</div><div style="font-size:16px;font-weight:700;font-family:var(--fm)">₸${fmt(d.income)}</div></div>
+          <div><div class="stat-label">Costs</div><div style="font-size:16px;font-weight:700;font-family:var(--fm)">₸${fmt(d.costs)}</div></div>
+          <div><div class="stat-label">Profit</div><div style="font-size:16px;font-weight:700;font-family:var(--fm);color:${d.profit>=0?'var(--green)':'var(--red)'}">₸${fmt(d.profit)}</div></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  const tabs=['All',...OWNERS];
+  document.getElementById('ownTabsWrap').innerHTML=tabs.map(t=>
+    `<div class="ftab${(!S.ownFilter&&t==='All')||(S.ownFilter===t)?' active':''}" onclick="setF('ownTabsWrap','ownFilter','${t}',this,renderOwners)">${t==='All'?'All':t}</div>`
+  ).join('');
+  let mach=S.machines.filter(m=>!S.ownFilter||m['Owner Name']===S.ownFilter);
+  const inc=getIncomeTotals(),cos=getCostTotals();
+  document.getElementById('ownTbl').innerHTML=mach.map(m=>{
+    const techY=S.filterLogs.filter(l=>l['Machine ID']===m.ID&&parseFloat(l['Service Charge (₸)'])>0).reduce((s,l)=>s+(parseFloat(l['Service Charge (₸)'])||0),0);
+    return `<tr><td style="font-family:var(--fm)">${m.ID}</td><td>${m.Name}</td><td>${m.Magazin||'—'}</td>
+      <td style="font-family:var(--fm)">₸${m['Price per litre']||0}</td>
+      <td style="font-family:var(--fm)">₸${fmt(inc[m.ID]||0)}</td>
+      <td style="font-family:var(--fm)">₸${fmt(cos[m.ID]||0)}</td>
+      <td style="font-family:var(--fm);color:${techY>0?'var(--yellow)':'var(--text3)'}">₸${fmt(techY)}</td>
+      <td style="font-family:var(--fm);font-weight:600;color:${(inc[m.ID]||0)-(cos[m.ID]||0)>=0?'var(--green)':'var(--red)'}">₸${fmt((inc[m.ID]||0)-(cos[m.ID]||0))}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Tech Charges ──────────────────────────────────────────────
+function shiftTechM(n){S.techM+=n;if(S.techM>11){S.techM=0;S.techY++;}if(S.techM<0){S.techM=11;S.techY--;}renderTechCharges();}
+function renderTechCharges(){
+  const mi=S.techM,yr=S.techY,mo=MONTHS[mi];
+  document.getElementById('techMlyLbl').textContent=`${mo} ${yr}`;
+  const logs=S.filterLogs.filter(l=>new Date(l.Date).getMonth()===mi&&new Date(l.Date).getFullYear()===yr&&parseFloat(l['Service Charge (₸)'])>0);
+  const total=logs.reduce((s,l)=>s+(parseFloat(l['Service Charge (₸)'])||0),0);
+  const byTech={};
+  logs.forEach(l=>{
+    const uid=l['Done By (User ID)']||'?';
+    if(!byTech[uid]) byTech[uid]={name:l['Done By (Name)'],type:l['Technician Type'],visits:0,total:0};
+    byTech[uid].visits++; byTech[uid].total+=parseFloat(l['Service Charge (₸)'])||0;
+  });
+  document.getElementById('techStats').innerHTML=
+    sc('orange','🧾 Total Charges','₸'+fmt(total),mo+' '+yr)+
+    sc('yellow','👷 Technicians',Object.keys(byTech).length,'with charges')+
+    sc('purple','🔧 Visits',logs.length,'logged this month');
+  document.getElementById('techByTechTbl').innerHTML=Object.entries(byTech).map(([uid,d])=>`
+    <tr><td><strong>${d.name||uid}</strong></td><td>${techBadge(d.type)}</td>
+    <td style="font-family:var(--fm)">${d.visits}</td>
+    <td style="font-family:var(--fm);font-weight:600;color:var(--yellow)">₸${fmt(d.total)}</td></tr>
+  `).join('');
+  document.getElementById('techEventsTbl').innerHTML=logs.sort((a,b)=>new Date(b.Date)-new Date(a.Date)).map(l=>`
+    <tr><td style="font-size:12px">${l.Date}</td>
+    <td><strong>${l['Machine ID']}</strong></td>
+    <td>${opBadge(l['Operation Type'])}</td>
+    <td style="font-size:12px">${l['Done By (Name)']||'—'}</td>
+    <td style="font-family:var(--fm);color:var(--yellow)">₸${fmt(l['Service Charge (₸)'])}</td></tr>
+  `).join('');
+}
+
+// ── Users ─────────────────────────────────────────────────────
+function renderUsers(){
+  renderAssignTechDropdown();
+  document.getElementById('userTbl').innerHTML=S.users.map(u=>`
+    <tr>
+      <td style="font-family:var(--fm)">${u['User ID']}</td>
+      <td><strong>${u.Name}</strong></td>
+      <td><span class="badge ${ROLE_BADGES[u.Role]||'badge-gray'}">${u.Role}</span></td>
+      <td>${u['Owner Name']||'—'}</td>
+      <td style="font-family:var(--fm)">****</td>
+      <td style="font-family:var(--fm)">${u['Default Charge (₸)']>0?'₸'+fmt(u['Default Charge (₸)']):'—'}</td>
+      <td style="font-size:11px;color:var(--text2)">${u['Assigned Machines']||'All'}</td>
+      <td>${u.Active?'<span class="badge badge-green">Active</span>':'<span class="badge badge-gray">Inactive</span>'}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="editUser('${u['User ID']}')">✏</button>
+          <button class="btn btn-danger btn-sm" onclick="delUser('${u['User ID']}')">🗑</button></td>
+    </tr>`).join('');
+}
+
+// ── Modals ────────────────────────────────────────────────────
+function openM(id){ document.getElementById(id).classList.add('open'); }
+function closeM(id){ document.getElementById(id).classList.remove('open'); }
+
+function openMachModal(){
+  S.editMid=null;
+  document.getElementById('mModalTitle').textContent='Add Machine';
+  document.getElementById('mSaveBtn').textContent='Add Machine';
+  document.getElementById('m-id').value='';document.getElementById('m-name').value='';
+  document.getElementById('m-loc').value='';document.getElementById('m-mag').value='';
+  document.getElementById('m-tel').value='';document.getElementById('m-type').value='';
+  document.getElementById('m-brand').value='';document.getElementById('m-owner').value='';
+  document.getElementById('m-rental').value='';document.getElementById('m-paydate').value='';
+  document.getElementById('m-price').value='';document.getElementById('m-sim').value='';
+  document.getElementById('m-simdet').value='';document.getElementById('m-notes').value='';
+  document.getElementById('m-status').value='активный';
+  openM('machModal');
+}
+function editMach(id){
+  const m=S.machines.find(x=>x.ID===id); if(!m) return;
+  S.editMid=id;
+  document.getElementById('mModalTitle').textContent='Edit Machine';
+  document.getElementById('mSaveBtn').textContent='Save Changes';
+  ['id','name','loc','mag','tel','type','brand','sim','simdet','notes'].forEach(f=>{
+    const map={id:'ID',name:'Name',loc:'Location',mag:'Magazin',tel:'Telephone',type:'Machine Type',brand:'Brand',sim:'Sim Card',simdet:'Details of Sim Card',notes:'Notes'};
+    document.getElementById('m-'+f).value=m[map[f]]||'';
+  });
+  document.getElementById('m-owner').value=m['Owner Name']||'';
+  document.getElementById('m-rental').value=m['Rental price']||'';
+  document.getElementById('m-paydate').value=m['Date of the payment']||'';
+  document.getElementById('m-price').value=m['Price per litre']||'';
+  document.getElementById('m-status').value=m.Status||'активный';
+  openM('machModal');
+}
+async function saveMachine(){
+  const d={
+    id:g('m-id'),name:g('m-name'),location:g('m-loc'),magazin:g('m-mag'),telephone:g('m-tel'),
+    ownerName:g('m-owner'),rentalPrice:g('m-rental'),paymentDate:g('m-paydate'),
+    pricePerLitre:g('m-price'),machineType:g('m-type'),brand:g('m-brand'),
+    simCard:g('m-sim'),simDetails:g('m-simdet'),status:g('m-status'),notes:g('m-notes')
+  };
+  if(!d.id||!d.name){toast('ID and Name are required','err');return;}
+  const action=S.editMid?'updateMachine':'addMachine';
+  const res=await apiPost(action,d);
+  if(res.success||!S.connected){
+    if(!S.editMid) S.machines.push({ID:d.id,Name:d.name,Location:d.location,Magazin:d.magazin,Telephone:d.telephone,'Owner Name':d.ownerName,'Rental price':parseFloat(d.rentalPrice)||0,'Price per litre':parseFloat(d.pricePerLitre)||0,'Sim Card':d.simCard,Status:d.status});
+    else { const m=S.machines.find(x=>x.ID===d.id); if(m) Object.assign(m,{Name:d.name,Location:d.location,Magazin:d.magazin,'Owner Name':d.ownerName,'Rental price':parseFloat(d.rentalPrice)||0,'Price per litre':parseFloat(d.pricePerLitre)||0,Status:d.status}); }
+    closeM('machModal'); renderMachines(); toast((S.editMid?'Updated':'Added')+' '+d.id,'ok');
+  } else toast('Error: '+res.error,'err');
+}
+async function delMach(id){
+  if(!confirm('Delete '+id+'?')) return;
+  await apiPost('deleteMachine',{id});
+  S.machines=S.machines.filter(m=>m.ID!==id);
+  renderMachines(); toast('Deleted '+id,'ok');
+}
+
+function openLogModal(){
+  const sel=document.getElementById('log-mid');
+  sel.innerHTML='<option value="">— select machine —</option>'+S.machines.map(m=>`<option value="${m.ID}">${m.ID} — ${m.Name}</option>`).join('');
+  const usel=document.getElementById('log-user');
+  usel.innerHTML='<option value="">— select user —</option>'+S.users.map(u=>`<option value="${u['User ID']}">${u.Name} (${u.Role})</option>`).join('');
+  document.getElementById('log-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('log-m3').value='';
+  document.getElementById('log-filters').value='0';
+  document.getElementById('log-techtype').value='internal';
+  document.getElementById('log-charge').value='';
+  document.getElementById('log-techcostnote').value='';
+  document.getElementById('log-photo').value='';
+  document.getElementById('log-notes').value='';
+  document.getElementById('log-techcost-grp').style.display='none';
+  document.getElementById('log-cost-preview').style.display='none';
+  // Wire live preview
+  ['log-filters','log-charge'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.oninput=()=>{ if(id==='log-charge') document.getElementById('log-techcost-grp').style.display=(parseFloat(el.value)>0?'':'none'); updateCostPreview(); };
+  });
+  openM('logModal');
+}
+function fillLogUser(){
+  const uid=document.getElementById('log-user').value;
+  const u=S.users.find(x=>x['User ID']===uid);
+  if(u){
+    // External techs default to external type; owners/admin default to internal
+    document.getElementById('log-techtype').value=u.Role==='filter_tech_external'?'external':'internal';
+    updateCostPreview();
+  }
+}
+function onMaintTypeChange(){
+  const tc=parseFloat(g('log-charge'))||0;
+  document.getElementById('log-techcost-grp').style.display=tc>0?'':'none';
+  updateCostPreview();
+}
+function updateCostPreview(){
+  const techType=g('log-techtype');
+  const fc=parseInt(g('log-filters'))||0;
+  const tc=parseFloat(g('log-charge'))||0;
+  const maintCost=techType==='external'?MAINT_EXTERNAL:0;
+  const filterCost=FILTER_COSTS[fc]||0;
+  const prev=document.getElementById('log-cost-preview');
+  const mp=document.getElementById('log-maint-preview');
+  const fp=document.getElementById('log-filter-preview');
+  const tp=document.getElementById('log-tech-preview');
+  if(maintCost||filterCost||tc){
+    prev.style.display='';
+    mp.textContent=maintCost?'Maint: ₸'+fmt(maintCost):'';
+    fp.textContent=filterCost?'Filters: ₸'+fmt(filterCost):'';
+    tp.textContent=tc?'Tech: ₸'+fmt(tc):'';
+  } else prev.style.display='none';
+}
+async function saveFilterLog(){
+  const mid=g('log-mid'); if(!mid){toast('Select a machine','err');return;}
+  const m=S.machines.find(x=>x.ID===mid)||{};
+  const uid=g('log-user');
+  const u=S.users.find(x=>x['User ID']===uid)||{};
+  const filters=parseInt(g('log-filters'))||0;
+  const techType=g('log-techtype');
+  const techCost=parseFloat(g('log-charge'))||0;
+  const d={
+    machineId:mid,machineName:m.Name||'',date:g('log-date'),
+    opType:g('log-type'),m3Reading:g('log-m3'),filtersChanged:filters,
+    doneByUserId:uid,doneByName:u.Name||'',
+    technicianType:techType,techCost,techCostNote:g('log-techcostnote'),
+    photoUrl:g('log-photo'),notes:g('log-notes')
+  };
+  const res=await apiPost('addFilterLog',d);
+  if(res.success||!S.connected){
+    const lid=res.logId||'FL-'+String(S.filterLogs.length+1).padStart(4,'0');
+    const maintCost=res.maintCost||(techType==='external'?MAINT_EXTERNAL:0);
+    const filterCost=res.filterCost||(FILTER_COSTS[filters]||0);
+    const totalCharge=maintCost+filterCost+techCost;
+    S.filterLogs.unshift({'Log ID':lid,Date:d.date,'Machine ID':mid,'Machine Name':m.Name||'','M3 Reading':parseFloat(d.m3Reading)||0,'Operation Type':d.opType,'Filters Changed':filters,'Done By (User ID)':uid,'Done By (Name)':u.Name||'','Technician Type':techType,'Service Charge (₸)':totalCharge,Notes:d.notes});
+    closeM('logModal'); renderFilterLog(); toast('Log saved — Maint:₸'+(maintCost||0)+' Filters:₸'+(filterCost||0)+(techCost?' Tech:₸'+techCost:''),'ok');
+  } else toast('Error: '+res.error,'err');
+}
+async function delLog(lid){
+  const log=S.filterLogs.find(l=>l['Log ID']===lid);
+  const charge=parseFloat(log?.['Service Charge (₸)'])||0;
+  const techType=(log?.['Technician Type']||'').toLowerCase();
+  const hasCost=charge>0&&techType!=='internal';
+  const msg='Delete log '+lid+'?'+(hasCost?' This will also reverse the ₸'+fmt(charge)+' cost entry in SourceCosts.':'');
+  if(!confirm(msg)) return;
+  const res=await apiPost('deleteFilterLog',{logId:lid});
+  if(res.success||!S.connected){
+    S.filterLogs=S.filterLogs.filter(l=>l['Log ID']!==lid);
+    renderFilterLog(); toast('Log deleted'+(hasCost?' — cost reversed':''),'ok');
+  } else toast('Error: '+(res.error||'unknown'),'err');
+}
+
+function openReadingModal(){
+  const sel=document.getElementById('rd-mid');
+  sel.innerHTML='<option value="">—</option>'+S.machines.map(m=>`<option value="${m.ID}">${m.ID} — ${m.Name}</option>`).join('');
+  document.getElementById('rd-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('rd-m3').value='';
+  document.getElementById('rd-notes').value='';
+  openM('readingModal');
+}
+async function saveReading(){
+  const mid=g('rd-mid'); if(!mid){toast('Select machine','err');return;}
+  const m=S.machines.find(x=>x.ID===mid)||{};
+  const d={machineId:mid,machineName:m.Name||'',date:g('rd-date'),m3Reading:g('rd-m3'),enteredBy:'admin',notes:g('rd-notes')};
+  await apiPost('addDailyReading',d);
+  S.readings.unshift({Date:d.date,'Machine ID':mid,'Machine Name':m.Name||'','M3 Reading':parseFloat(d.m3Reading)||0,'Entered By':'admin',Notes:d.notes});
+  closeM('readingModal'); renderReadings(); toast('Reading saved','ok');
+}
+async function delReading(mid, date, m3){
+  if(!confirm('Delete reading for '+mid+' on '+date+'?')) return;
+  const res=await apiPost('deleteDailyReading',{machineId:mid, date, m3Reading:m3});
+  if(res.success||!S.connected){
+    S.readings=S.readings.filter(r=>!(r['Machine ID']===mid&&r.Date===date&&r['M3 Reading']==m3));
+    renderReadings(); toast('Reading deleted','ok');
+  } else toast('Error: '+(res.error||'unknown'),'err');
+}
+
+function openUserModal(){
+  S.editUid=null;
+  document.getElementById('userModalTitle').textContent='Add User';
+  document.getElementById('uSaveBtn').textContent='Add User';
+  ['u-id','u-name','u-pin','u-email','u-charge','u-machines'].forEach(f=>document.getElementById(f).value='');
+  document.getElementById('u-role').value='filter_tech';
+  document.getElementById('u-owner').value='';
+  toggleUserFields();
+  openM('userModal');
+}
+function editUser(uid){
+  const u=S.users.find(x=>x['User ID']===uid); if(!u) return;
+  S.editUid=uid;
+  document.getElementById('userModalTitle').textContent='Edit User';
+  document.getElementById('uSaveBtn').textContent='Save Changes';
+  document.getElementById('u-id').value=u['User ID'];
+  document.getElementById('u-name').value=u.Name;
+  document.getElementById('u-role').value=u.Role;
+  document.getElementById('u-owner').value=u['Owner Name']||'';
+  document.getElementById('u-pin').value=u.PIN||'';
+  document.getElementById('u-email').value=u['Google Email']||'';
+  document.getElementById('u-charge').value=u['Default Charge (₸)']||'';
+  document.getElementById('u-machines').value=u['Assigned Machines']||'';
+  toggleUserFields();
+  openM('userModal');
+}
+function toggleUserFields(){
+  const role=document.getElementById('u-role').value;
+  const isTech=role==='filter_tech_external';
+  document.getElementById('u-owner-grp').style.display=role==='owner'?'':'none';
+  document.getElementById('u-charge-grp').style.display='none';  // no longer used
+  document.getElementById('u-machines-grp').style.display=isTech?'':'none';
+}
+async function saveUser(){
+  const d={userId:g('u-id'),name:g('u-name'),role:g('u-role'),ownerName:g('u-owner'),pin:g('u-pin'),email:g('u-email'),defaultCharge:g('u-charge'),assignedMachines:g('u-machines')};
+  if(!d.userId||!d.name){toast('User ID and Name required','err');return;}
+  const action=S.editUid?'updateUser':'addUser';
+  await apiPost(action,d);
+  if(!S.editUid) S.users.push({'User ID':d.userId,Name:d.name,Role:d.role,'Owner Name':d.ownerName,PIN:d.pin,'Google Email':d.email,'Default Charge (₸)':parseFloat(d.defaultCharge)||0,'Assigned Machines':d.assignedMachines,Active:true});
+  else { const u=S.users.find(x=>x['User ID']===d.userId); if(u) Object.assign(u,{Name:d.name,Role:d.role,'Owner Name':d.ownerName,'Default Charge (₸)':parseFloat(d.defaultCharge)||0,'Assigned Machines':d.assignedMachines}); }
+  closeM('userModal'); renderUsers(); toast((S.editUid?'Updated':'Added')+' user '+d.userId,'ok');
+}
+async function delUser(uid){
+  if(!confirm('Delete user '+uid+'?')) return;
+  await apiPost('deleteUser',{userId:uid});
+  S.users=S.users.filter(u=>u['User ID']!==uid);
+  renderUsers(); toast('User deleted','ok');
+}
+
+// ── Notifications ────────────────────────────────────────────
+function renderNotifBanner(){
+  const banner=document.getElementById('notifBanner');
+  if(!banner) return;
+  const pending=S.notifications.filter(n=>!n.dismissed);
+  if(!pending.length){ banner.style.display='none'; return; }
+  banner.style.display='';
+  banner.innerHTML=pending.map(n=>
+    `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:${pending.length>1?'8px':'0'}">
+      <div>🔔 <strong>${n.from}</strong> — ${n.message} <span style="color:var(--text3);font-size:11px">${n.at.slice(0,10)}</span></div>
+      <button class="btn btn-ghost btn-sm" onclick="dismissNotif('${n.id}',this.closest('div').parentNode)">✕ Dismiss</button>
+    </div>`
+  ).join('');
+}
+async function dismissNotif(id, el){
+  await apiPost('dismissNotification',{notifId:id});
+  S.notifications=S.notifications.filter(n=>n.id!==id);
+  renderNotifBanner();
+}
+
+// ── Assign Machines ───────────────────────────────────────────
+function loadAssignedMachines(){
+  const uid=document.getElementById('assign-tech').value; if(!uid) return;
+  const u=S.users.find(x=>x['User ID']===uid);
+  const assigned=(u?.['Assigned Machines']||'').split(',').map(s=>s.trim()).filter(Boolean);
+  const list=document.getElementById('assign-machines-list');
+  list.innerHTML=S.machines.map(m=>`
+    <label style="display:flex;align-items:center;gap:6px;padding:5px 8px;background:var(--bg3);border-radius:5px;cursor:pointer;font-size:12px">
+      <input type="checkbox" value="${m.ID}" ${assigned.includes(m.ID)?'checked':''} style="accent-color:var(--accent)">
+      <span><strong>${m.ID}</strong> ${m.Name}</span>
+    </label>`).join('');
+}
+function renderAssignTechDropdown(){
+  const sel=document.getElementById('assign-tech'); if(!sel) return;
+  const techs=S.users.filter(u=>u.Role==='filter_tech_external');
+  sel.innerHTML='<option value="">— select tech —</option>'+techs.map(u=>`<option value="${u['User ID']}">${u.Name}</option>`).join('');
+}
+async function saveAssignment(){
+  const uid=document.getElementById('assign-tech').value; if(!uid){toast('Select a technician','err');return;}
+  const checked=[...document.querySelectorAll('#assign-machines-list input:checked')].map(c=>c.value);
+  const byDate=document.getElementById('assign-bydate').value;
+  const res=await apiPost('assignMachines',{userId:uid,machineIds:checked.join(','),byDate,assignedByName:'Admin'});
+  if(res.success){
+    // Update local state
+    const u=S.users.find(x=>x['User ID']===uid); if(u) u['Assigned Machines']=checked.join(',');
+    document.getElementById('assign-status').textContent='✓ Saved & notified tech at '+new Date().toLocaleTimeString();
+    toast('Machines assigned + tech notified','ok');
+  } else toast('Error: '+(res.error||'unknown'),'err');
+}
+
+// ── Helpers ───────────────────────────────────────────────────
+function g(id){ return document.getElementById(id)?.value||''; }
+function fmt(n){ return Math.round(n||0).toLocaleString('ru-RU'); }
+function sc(c,lbl,val,sub){ return `<div class="stat-card sc-${c}"><div class="stat-label">${lbl}</div><div class="stat-val">${val}</div>${sub?`<div class="stat-sub">${sub}</div>`:''}</div>`; }
+function daysBadge(d){
+  if(d===null||d===undefined) return '<span class="badge badge-gray">—</span>';
+  if(d<=0) return '<span class="badge badge-red">OVERDUE</span>';
+  if(d<=3) return `<span class="badge badge-red">🔴 ${d}d</span>`;
+  if(d<=7) return `<span class="badge badge-yellow">🟡 ${d}d</span>`;
+  return `<span class="badge badge-green">✅ ${d}d</span>`;
+}
+function statusBadge(s){ return s==='активный'?'<span class="badge badge-green">активный</span>':'<span class="badge badge-gray">неактивный</span>'; }
+function opBadge(t){ const labels={filter_change:'badge-blue',inspection:'badge-green',repair:'badge-orange'}; return `<span class="badge ${labels[t]||'badge-gray'}">${OP_LABELS[t]||t}</span>`; }
+function techBadge(t){ const c={internal:'badge-gray',external:'badge-orange',filter_tech_external:'badge-green'}; return `<span class="badge ${c[t]||'badge-gray'}">${t||'—'}</span>`; }
+function getIncomeTotals(){
+  const yr=new Date().getFullYear();
+  const m={};
+  S.income.forEach(r=>{ let t=0; MONTHS.forEach(mo=>{ t+=parseFloat(r[`Income ${mo} ${yr}`])||0; }); m[r.ID]=t; });
+  return m;
+}
+function getCostTotals(){
+  const yr=new Date().getFullYear();
+  const COST_COLS=['Rental','QR','Maintenance','FiltersChanged','Utility','TechCosts'];
+  const m={};
+  S.costs.forEach(r=>{
+    const id=r.ID||''; if(!id) return;
+    // Prefer the Total columns (server-calculated)
+    let t=MONTHS.reduce((s,mo)=>s+(parseFloat(r['Total '+mo+' '+yr])||0),0);
+    // Fallback: sum individual columns
+    if(t===0) t=MONTHS.reduce((s,mo)=>s+COST_COLS.reduce((cs,c)=>cs+(parseFloat(r[c+' '+mo+' '+yr])||0),0),0);
+    m[id]=t;
+  });
+  return m;
+}
+function costVal(r, mo, yr){
+  const total = parseFloat(r['Total '+mo+' '+yr])||0;
+  if(total>0) return total;
+  const COST_COLS=['Rental','QR','Maintenance','FiltersChanged','Utility','TechCosts'];
+  return COST_COLS.reduce((s,c)=>s+(parseFloat(r[c+' '+mo+' '+yr])||0),0);
+}
+function getOwnerBreakdown(){
+  const inc=getIncomeTotals(),cos=getCostTotals(),ob={};
+  S.machines.forEach(m=>{ const o=m['Owner Name']||'?'; if(!ob[o]) ob[o]={machines:0,income:0,costs:0,profit:0}; ob[o].machines++;ob[o].income+=inc[m.ID]||0;ob[o].costs+=cos[m.ID]||0;ob[o].profit+=(inc[m.ID]||0)-(cos[m.ID]||0); }); return ob;
+}
+
+// ── Exports ───────────────────────────────────────────────────
+function exportMachines(){ dlCSV(['ID','Name','Magazin','Owner','₸/L','Rental','Status'],S.machines.map(m=>[m.ID,m.Name,m.Magazin,m['Owner Name'],m['Price per litre'],m['Rental price'],m.Status]),'machines'); }
+function exportFilterLog(){ dlCSV(['Log ID','Date','Machine','Op Type','M3','Filters','Done By','Tech Type','Charge'],S.filterLogs.map(l=>[l['Log ID'],l.Date,l['Machine ID'],l['Operation Type'],l['M3 Reading'],l['Filters Changed'],l['Done By (Name)'],l['Technician Type'],l['Service Charge (₸)']]),'filter_log'); }
+function exportMonthly(){
+  const yr=S.mlyY,mi=S.mlyM,mo=MONTHS[mi];
+  dlCSV(['Machine','Owner','Income','Rental','Maint','Others','TechCharges','Total','Profit'],
+    S.machines.filter(m=>!S.mlyOwn||m['Owner Name']===S.mlyOwn).map(m=>{
+      const ir=S.income.find(r=>r.ID===m.ID)||{},cr=S.costs.find(r=>r.ID===m.ID)||{};
+      const inc=parseFloat(ir[`Income ${mo} ${yr}`])||0,rent=parseFloat(cr[`Rental ${mo} ${yr}`])||0,maint=parseFloat(cr[`Maintenance ${mo} ${yr}`])||0,oth=parseFloat(cr[`Others ${mo} ${yr}`])||0,tech=parseFloat(cr[`TechCharges ${mo} ${yr}`])||0;
+      return [m.Name,m['Owner Name'],inc,rent,maint,oth,tech,rent+maint+oth+tech,inc-(rent+maint+oth+tech)];
+    }),`monthly_${mo}_${yr}`);
+}
+function exportOwners(){dlCSV(['ID','Name','Owner','Income','Costs','Profit'],S.machines.map(m=>{ const i=getIncomeTotals()[m.ID]||0,c=getCostTotals()[m.ID]||0; return [m.ID,m.Name,m['Owner Name'],i,c,i-c]; }),'by_owner');}
+function exportTechCharges(){
+  const logs=S.filterLogs.filter(l=>new Date(l.Date).getMonth()===S.techM&&new Date(l.Date).getFullYear()===S.techY&&parseFloat(l['Service Charge (₸)'])>0);
+  dlCSV(['Date','Machine','Op','Done By','Type','Charge'],logs.map(l=>[l.Date,l['Machine ID'],l['Operation Type'],l['Done By (Name)'],l['Technician Type'],l['Service Charge (₸)']]),'tech_charges');
+}
+function dlCSV(h,rows,name){
+  const csv=[h.join(','),...rows.map(r=>r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(','))].join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);a.download=`vendtrack_${name}_${new Date().toISOString().split('T')[0]}.csv`;a.click();
+}
+
+function toast(msg,type='ok'){
+  const w=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className='toast toast-'+(type==='ok'?'ok':type==='err'?'err':'info');
+  t.textContent=msg; w.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+// ── Init ──────────────────────────────────────────────────────
+(async()=>{
+  const saved = tryGetUrl();
+  if(saved){
+    S.api=saved;
+    try{ document.getElementById('sidebarUrl').value=saved; }catch(e){}
+    try{ setConn(false,'loading…'); await loadAll(); setConn(true); toast('Reconnected to Sheets','ok'); }
+    catch(e){ setConn(false,'error'); loadDemo(); openConn(); }
+  } else {
+    loadDemo();
+    // Auto-open connection dialog after short delay if not connected
+    setTimeout(()=>{ if(!S.connected) openConn(); }, 800);
+  }
+  nav('dash');
+})();
+</script>
+</body>
+</html>
